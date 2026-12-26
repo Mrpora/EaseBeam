@@ -1,16 +1,20 @@
-<div align="right">
-  <a href="./README.md">English</a> | <strong>简体中文</strong>
-</div>
-
 <p align="center">
-  <img src="./.github/assets/readme-hero-banner.png" alt="逸映 EaseBeam 横幅" width="100%">
+  <img src="./.github/assets/easebeam-logo.svg" alt="逸映 EaseBeam Logo" width="96">
 </p>
 
 <h1 align="center">逸映 EaseBeam</h1>
 
 <p align="center">
+  <a href="./README.md">English</a> | <strong>简体中文</strong>
+</p>
+
+<p align="center">
+  <img src="./.github/assets/readme-hero-banner.png" alt="逸映 EaseBeam 横幅" width="100%">
+</p>
+
+<p align="center">
   <em>开源、无广告、无会员、零外联的投屏接收端、本地媒体播放器与配套遥控生态。</em><br>
-  <em>轻逸地映照，安静地抵达。</em>
+  <em>轻逸映照，安静抵达</em>
 </p>
 
 <p align="center">
@@ -124,6 +128,18 @@ cd companion
 - **不支持 4K AV1 软解**（FFmpeg 4.4.5 不内置 `dav1d`，32 位 `armeabi-v7a` 电视芯片也无法实时软解）。
 - **FairPlay DRM 与 AirPlay 边界**：加密内容（如 Apple TV+）不可投屏；完整限制与 `playfair` 披露见 [`tv/README.zh-CN.md`](./tv/README.zh-CN.md)。
 - **不分发预编译解码包**：如需在固件缺解码器的设备上播放 AC-3/E-AC-3/DTS/TrueHD，请自行本地构建 [`codec/`](./codec)。
+
+## 致谢
+
+逸映的诞生离不开众多优秀的开源项目与社区：
+
+- **AirPlay 协议栈**：[UxPlay](https://github.com/FDH2/UxPlay)、[libplist](https://github.com/libimobiledevice/libplist)、[OpenSSL](https://www.openssl.org/) 与 [llhttp](https://github.com/nodejs/llhttp)。
+- **可选外置解码包**：[FFmpeg 4.4.5](https://ffmpeg.org/)（LGPL-2.1-or-later，仅提供源码与构建脚本）。
+- **播放与 Android 核心**：[AndroidX Media3 / ExoPlayer](https://github.com/androidx/media)、[Room](https://developer.android.com/training/data-storage/room) 与 [OkHttp](https://square.github.io/okhttp/)。
+- **局域网协议库**：[SMBJ](https://github.com/hierynomus/smbj)、[dcerpc](https://github.com/rapid7/dcerpc)、[Apache Commons Net](https://commons.apache.org/proper/commons-net/)、[SSHJ](https://github.com/hierynomus/sshj) 与 [ecs-nfs-client](https://github.com/EMCECS/nfs-client-java)。
+- **配套遥控应用**：[Kotlin Multiplatform](https://kotlinlang.org/multiplatform/)、[Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/) 与 [Ktor](https://ktor.io/)。
+- **字体**：小米 [MiSans](https://hyperos.mi.com/font/) 字体（已按 MiSans 许可协议在应用内注明）。
+- **测试与社区**：感谢所有参与实机测试、反馈问题与提出建议的朋友。
 
 ## 作者与联系方式
 

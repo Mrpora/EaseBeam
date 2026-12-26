@@ -1,12 +1,12 @@
-<div align="right">
-  <a href="./README.md">English</a> | <strong>简体中文</strong>
-</div>
-
 <p align="center">
-  <img src="../.github/assets/feature-companion.png" alt="逸映配套遥控 App" width="120">
+  <img src="../.github/assets/easebeam-logo.svg" alt="逸映 Logo" width="84">
 </p>
 
 <h1 align="center">逸映配套 App（Android + iOS）</h1>
+
+<p align="center">
+  <a href="./README.md">English</a> | <strong>简体中文</strong>
+</p>
 
 面向 **逸映 TV** 的跨平台配套遥控器、局域网设备发现与配置推送应用，基于 Kotlin Multiplatform（KMP）与 Compose Multiplatform 构建。
 
@@ -82,6 +82,10 @@ cd companion
 - **iOS 需 macOS/Xcode 环境构建**：Windows/Linux 下无法编译 Kotlin/Native iOS Framework。
 - **仅控制逸映应用内界面**：通过局域网协议控制逸映 TV，并非系统级蓝牙/红外通用遥控器。
 - **无线 ADB 依赖开发者选项**：`direct` 变体的安装功能需目标电视/投影仪开启无线 ADB 调试。
+
+## 致谢
+
+基于 [Kotlin Multiplatform](https://kotlinlang.org/multiplatform/)、[Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/)、[Ktor](https://ktor.io/) 及 `kotlinx.serialization` / `kotlinx.coroutines` 构建。
 
 ## 作者与联系方式
 

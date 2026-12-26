@@ -1,16 +1,20 @@
-<div align="right">
-  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
-</div>
-
 <p align="center">
-  <img src="./.github/assets/readme-hero-banner.png" alt="EaseBeam hero banner" width="100%">
+  <img src="./.github/assets/easebeam-logo.svg" alt="EaseBeam logo" width="96">
 </p>
 
 <h1 align="center">EaseBeam (逸映)</h1>
 
 <p align="center">
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
+  <img src="./.github/assets/readme-hero-banner.png" alt="EaseBeam hero banner" width="100%">
+</p>
+
+<p align="center">
   <em>Open-source, ad-free, zero-telemetry casting receiver, local media player, and companion remote ecosystem.</em><br>
-  <em>Cast with ease, arrive with calm.</em>
+  <em>Cast lightly, arrive quietly.</em>
 </p>
 
 <p align="center">
@@ -124,6 +128,18 @@ See each application's README for installation, configuration, remote keymaps, a
 - **4K AV1 software decode** is not supported in FFmpeg 4.4.5 and is impractical on 32-bit `armeabi-v7a` TV chipsets.
 - **FairPlay DRM & AirPlay details**: DRM-protected apps (e.g., Apple TV+) cannot be cast; see [`tv/README.md`](./tv/README.md) for the full list of AirPlay limitations and legal disclosure regarding `playfair`.
 - **No prebuilt codec binaries distributed**: Users compile [`codec/`](./codec) locally if they need software decoding for codecs missing from device firmware.
+
+## Acknowledgements
+
+EaseBeam stands on the shoulders of many great open-source projects and communities:
+
+- **AirPlay stack**: [UxPlay](https://github.com/FDH2/UxPlay), [libplist](https://github.com/libimobiledevice/libplist), [OpenSSL](https://www.openssl.org/), and [llhttp](https://github.com/nodejs/llhttp).
+- **Optional external codec pack**: [FFmpeg 4.4.5](https://ffmpeg.org/) (LGPL-2.1-or-later, source-only build scripts).
+- **Media & Android core**: [AndroidX Media3 / ExoPlayer](https://github.com/androidx/media), [Room](https://developer.android.com/training/data-storage/room), and [OkHttp](https://square.github.io/okhttp/).
+- **LAN protocols**: [SMBJ](https://github.com/hierynomus/smbj), [dcerpc](https://github.com/rapid7/dcerpc), [Apache Commons Net](https://commons.apache.org/proper/commons-net/), [SSHJ](https://github.com/hierynomus/sshj), and [ecs-nfs-client](https://github.com/EMCECS/nfs-client-java).
+- **Companion app**: [Kotlin Multiplatform](https://kotlinlang.org/multiplatform/), [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/), and [Ktor](https://ktor.io/).
+- **Typography**: [MiSans](https://hyperos.mi.com/font/en/) by Xiaomi (attributed in-app per MiSans license terms).
+- **Testers & community**: Thanks to everyone who tests builds, reports bugs, and shares feedback.
 
 ## Author & Contact
 

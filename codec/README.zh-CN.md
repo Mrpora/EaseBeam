@@ -1,8 +1,12 @@
-<div align="right">
-  <a href="./README.md">English</a> | <strong>简体中文</strong>
-</div>
+<p align="center">
+  <img src="../.github/assets/easebeam-logo.svg" alt="逸映 Logo" width="84">
+</p>
 
-# 逸映外置解码包（`io.easebeam.codec`）
+<h1 align="center">逸映外置解码包（<code>io.easebeam.codec</code>）</h1>
+
+<p align="center">
+  <a href="./README.md">English</a> | <strong>简体中文</strong>
+</p>
 
 逸映 TV 的可选外置解码插件 APK（无桌面图标与界面）。基于上游 **LGPL-2.1-or-later FFmpeg 4.4.5** 动态链接库与本方原生桥（`libeasebeam_codec.so`）构建。
 
@@ -96,6 +100,10 @@ export ANDROID_NDK_ROOT=/path/to/android-ndk-27.0.12077973
 - `codec/pack/build/outputs/apk/release/codecpack-release-unsigned.apk`：未签名包，安装前须用自己的 keystore 经 `apksigner` 签名。
 
 安装后打开逸映 TV 的 **设置 → 解码包**，核对 SHA-256 指纹并点击信任启用。
+
+## 致谢
+
+基于上游 [FFmpeg 4.4.5](https://ffmpeg.org/)（LGPL-2.1-or-later）与 Android NDK 工具链构建。
 
 ## 作者与联系方式
 

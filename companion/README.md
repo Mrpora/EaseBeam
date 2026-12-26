@@ -1,12 +1,12 @@
-<div align="right">
-  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
-</div>
-
 <p align="center">
-  <img src="../.github/assets/feature-companion.png" alt="EaseBeam Companion" width="120">
+  <img src="../.github/assets/easebeam-logo.svg" alt="EaseBeam logo" width="84">
 </p>
 
 <h1 align="center">EaseBeam Companion (Android + iOS)</h1>
+
+<p align="center">
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+</p>
 
 Cross-platform companion remote control, LAN device discovery, and configuration pusher for **EaseBeam TV**, built with Kotlin Multiplatform (KMP) and Compose Multiplatform.
 
@@ -82,6 +82,10 @@ Then open `iosApp/` in Xcode to run on the iOS Simulator or a physical iOS devic
 - **iOS build requires macOS/Xcode**: Kotlin/Native iOS frameworks cannot be compiled on Windows or Linux.
 - **In-app remote scope**: Controls EaseBeam TV directly over LAN (not a system-wide Bluetooth/IR TV remote).
 - **Wireless ADB requires developer options**: The `direct` flavor installer requires ADB over TCP enabled on the target TV/projector.
+
+## Acknowledgements
+
+Built with [Kotlin Multiplatform](https://kotlinlang.org/multiplatform/), [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/), [Ktor](https://ktor.io/), and `kotlinx.serialization` / `kotlinx.coroutines`.
 
 ## Author & Contact
 

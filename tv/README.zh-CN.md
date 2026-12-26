@@ -1,8 +1,12 @@
-<div align="right">
-  <a href="./README.md">English</a> | <strong>简体中文</strong>
-</div>
+<p align="center">
+  <img src="../.github/assets/easebeam-logo.svg" alt="逸映 Logo" width="84">
+</p>
 
-# 逸映 TV（`io.easebeam`）
+<h1 align="center">逸映 TV（<code>io.easebeam</code>）</h1>
+
+<p align="center">
+  <a href="./README.md">English</a> | <strong>简体中文</strong>
+</p>
 
 基于 Kotlin（纯代码 UI、极少 XML）、Media3/ExoPlayer、Room 与原生 AirPlay 构建的 Android TV / 投影仪投屏接收端与本地媒体播放器。
 
@@ -108,6 +112,10 @@ unzip -l tv/build/outputs/apk/debug/tv-armeabi-v7a-debug.apk | grep '\.so$'
 - Kotlin/Java 源码零外部 `http(s)://` 端点（唯一 XML 字面量为从不发起请求的 SOAP 命名空间 `schemas.xmlsoap.org`）。
 - 无统计、无广告、无云账号。
 - `tv/src/main/cpp/third_party/` 第三方源码保持原样，本地补丁统一放在 `tv/src/main/cpp/third_party/patches/`。
+
+## 致谢
+
+感谢 [UxPlay](https://github.com/FDH2/UxPlay)、[libplist](https://github.com/libimobiledevice/libplist)、[OpenSSL](https://www.openssl.org/)、[llhttp](https://github.com/nodejs/llhttp)、[AndroidX Media3 / ExoPlayer](https://github.com/androidx/media)、[Room](https://developer.android.com/training/data-storage/room)、[SMBJ](https://github.com/hierynomus/smbj)、[dcerpc](https://github.com/rapid7/dcerpc)、[OkHttp](https://square.github.io/okhttp/)、[Apache Commons Net](https://commons.apache.org/proper/commons-net/)、[SSHJ](https://github.com/hierynomus/sshj)、[ecs-nfs-client](https://github.com/EMCECS/nfs-client-java) 以及小米 [MiSans](https://hyperos.mi.com/font/) 字体等开源项目与资源。
 
 ## 作者与联系方式
 

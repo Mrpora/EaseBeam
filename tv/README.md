@@ -1,8 +1,12 @@
-<div align="right">
-  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
-</div>
+<p align="center">
+  <img src="../.github/assets/easebeam-logo.svg" alt="EaseBeam logo" width="84">
+</p>
 
-# EaseBeam TV (`io.easebeam`)
+<h1 align="center">EaseBeam TV (<code>io.easebeam</code>)</h1>
+
+<p align="center">
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+</p>
 
 Android TV and projector casting receiver & local media player built with Kotlin (pure programmatic UI, minimal XML), Media3/ExoPlayer, Room, and native AirPlay.
 
@@ -108,6 +112,10 @@ If your TV firmware lacks decoders for AC-3, E-AC-3, DTS, TrueHD, or other forma
 - Zero external `http(s)://` endpoints in Kotlin/Java source code (the only XML URI literal is the SOAP namespace `schemas.xmlsoap.org`, which is never fetched).
 - No analytics, no ads, no cloud accounts.
 - `tv/src/main/cpp/third_party/` upstream sources are preserved unmodified; local fixes live under `tv/src/main/cpp/third_party/patches/`.
+
+## Acknowledgements
+
+Built with [UxPlay](https://github.com/FDH2/UxPlay), [libplist](https://github.com/libimobiledevice/libplist), [OpenSSL](https://www.openssl.org/), [llhttp](https://github.com/nodejs/llhttp), [AndroidX Media3 / ExoPlayer](https://github.com/androidx/media), [Room](https://developer.android.com/training/data-storage/room), [SMBJ](https://github.com/hierynomus/smbj), [dcerpc](https://github.com/rapid7/dcerpc), [OkHttp](https://square.github.io/okhttp/), [Apache Commons Net](https://commons.apache.org/proper/commons-net/), [SSHJ](https://github.com/hierynomus/sshj), [ecs-nfs-client](https://github.com/EMCECS/nfs-client-java), and Xiaomi's [MiSans](https://hyperos.mi.com/font/en/) font.
 
 ## Author & Contact
 

@@ -1,8 +1,12 @@
-<div align="right">
-  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
-</div>
+<p align="center">
+  <img src="../.github/assets/easebeam-logo.svg" alt="EaseBeam logo" width="84">
+</p>
 
-# EaseBeam Codec Pack (`io.easebeam.codec`)
+<h1 align="center">EaseBeam Codec Pack (<code>io.easebeam.codec</code>)</h1>
+
+<p align="center">
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+</p>
 
 Optional, headless external decoder plugin APK for EaseBeam TV. Built dynamically from upstream **LGPL-2.1-or-later FFmpeg 4.4.5** plus EaseBeam's native bridge (`libeasebeam_codec.so`).
 
@@ -96,6 +100,10 @@ export ANDROID_NDK_ROOT=/path/to/android-ndk-27.0.12077973
 - `codec/pack/build/outputs/apk/release/codecpack-release-unsigned.apk` — unsigned; sign with your own keystore via `apksigner` before installing.
 
 After installation, open **Settings → 解码包 (Codec Pack)** inside EaseBeam TV, review the SHA-256 fingerprint, and tap to trust and enable it.
+
+## Acknowledgements
+
+Powered by upstream [FFmpeg 4.4.5](https://ffmpeg.org/) (LGPL-2.1-or-later) and the Android NDK toolchain.
 
 ## Author & Contact
 
