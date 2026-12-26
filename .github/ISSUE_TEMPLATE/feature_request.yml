@@ -1,0 +1,23 @@
+name: 功能建议
+description: 提出新功能、协议兼容或体验改进想法
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: 涉及模块
+      options:
+        - 电视端（EaseBeam TV / io.easebeam）
+        - 配套遥控端（companion）
+        - 外置解码包（io.easebeam.codec）
+        - 文档与生态
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: 场景与想法
+      placeholder: "平时怎么用、卡在哪、希望做成什么样"
+    validations:
+      required: true

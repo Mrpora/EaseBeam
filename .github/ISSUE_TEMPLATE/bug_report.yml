@@ -1,0 +1,43 @@
+name: 问题反馈
+description: 反馈闪退、播放异常、投屏故障或兼容性问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。建议先在 App 内导出**已自动脱敏**的诊断日志（TV 端：`设置 → 导出诊断日志`；配套遥控端：`设置 → 导出诊断日志`），再粘贴到下方。
+  - type: dropdown
+    id: component
+    attributes:
+      label: 涉及模块
+      options:
+        - 电视端（EaseBeam TV / io.easebeam）
+        - 配套遥控端 Android（companion）
+        - 配套遥控端 iOS（companion）
+        - 外置解码包（io.easebeam.codec）
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本号与设备型号
+      placeholder: "例如：v1.1.1 / 某某电视 Android 11 / arm64-v8a"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤与现象
+      placeholder: |
+        1. 打开……
+        2. 预期……
+        3. 实际……
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 脱敏诊断日志（可选）
+      render: text
+      placeholder: "提交前请确认不包含密码、个人网址或私密信息"
