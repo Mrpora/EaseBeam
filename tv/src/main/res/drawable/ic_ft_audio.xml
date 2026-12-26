@@ -1,0 +1,23 @@
+<!-- ux T7（spec §3.8 / D5）：音频矢量图标（双八分音符）；白底 path，颜色由 BrowseRowView tint 控制。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M4.6,16.8 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M13.8,15.3 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M9.1,16.5 L9.1,6.2 L18.3,4.7 L18.3,15.0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M8.2,5.6 L19.2,3.8 L19.2,6.8 L8.2,8.6 Z" />
+</vector>

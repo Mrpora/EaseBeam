@@ -1,0 +1,35 @@
+# Gradle
+.gradle/
+build/
+.cxx/
+local.properties
+.local.properties.docker-bak
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# 参考项目（只读材料，不入库）
+refs/
+refs_leancast/
+refs_airplay_server/
+
+# 密钥
+*.jks
+*.keystore
+keystore.properties
+
+# APK 交付物（M1 交付件留工作区待真机验收，不入库）与 Python 缓存
+*.apk
+__pycache__/
+
+# W5 本地开发自签证书（不入库，T3 I-4）
+auto.crt
+auto.key
+
+# 本地 SDD 工作台账/设计稿（不入库）
+.superpowers/
+
+# 外置解码包预编译共享库（仅提供源码与 build.sh，不通过仓库分发解码二进制）
+codec/out/

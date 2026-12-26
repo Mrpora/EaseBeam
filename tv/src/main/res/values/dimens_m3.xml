@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- M3 tokens (spec §2.3 + §4 页面稿)：间距/形状。
+         口径注：spec §2 以 px 表述（1080p 设计稿），落地按 M1 密度惯例——token 值照抄 spec 数字、单位标 dp；
+         W4 出口与设计稿并排核对后如需缩放，只改本文件与 styles_m3.xml（token 单点改）。 -->
+    <dimen name="m3_page_margin">72dp</dimen>
+    <dimen name="m3_statusbar_height">96dp</dimen>
+    <dimen name="m3_keybar_height">88dp</dimen>
+    <dimen name="m3_row_height">86dp</dimen>
+    <dimen name="m3_panel_row_height">54dp</dimen>
+    <dimen name="m3_card_width">288dp</dimen>
+    <dimen name="m3_card_art_height">172dp</dimen>
+    <!-- M9 最近播放大卡缩略图高（M9 spec §2.2 D6-l：≈202px@1080p 基准=101dp，口径注同上——
+         token 值照抄 spec 数字、单位标 dp；v2 稿 thumb:card≈1:2.8 承接） -->
+    <dimen name="m9_card_art_height">101dp</dimen>
+    <dimen name="m3_radius_card">10dp</dimen>
+    <dimen name="m3_radius_dialog">14dp</dimen>
+    <dimen name="m3_radius_focus">13dp</dimen>
+    <dimen name="m3_focus_stroke">3dp</dimen>
+    <dimen name="m3_focus_offset">4dp</dimen>
+    <dimen name="m3_row_bar">4dp</dimen>
+    <dimen name="m3_icon_box">44dp</dimen>
+    <!-- M3-W2 Task 4：光聚三层径向渐变层径（p3 稿 .lumen/.lumen2/.lumen3 640/400/220px，
+         dp 口径照抄同上注；同心锚点=水平居中/垂直 20%（v1.18；原 46%），见 LumenIdleView） -->
+    <dimen name="m3_lumen_layer_large">640dp</dimen>
+    <dimen name="m3_lumen_layer_medium">400dp</dimen>
+    <dimen name="m3_lumen_layer_small">220dp</dimen>
+    <!-- M3-W4 Task 1：连接中收拢单层光斑层径（p3 稿 .lumen.connecting 280px，同上注 dp 口径；
+         白 α22%→accent α22%(45%)→透明(70%) 渐变见 ui/cast/LumenView） -->
+    <dimen name="m3_lumen_layer_gather">280dp</dimen>
+    <!-- M12 Task 4：主页待机空态内嵌品牌图标边长（spec §4.2 v1.18：96dp，与三层光斑同锚点） -->
+    <dimen name="m3_lumen_brand_mark">96dp</dimen>
+</resources>

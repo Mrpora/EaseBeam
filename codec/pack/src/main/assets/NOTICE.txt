@@ -1,0 +1,47 @@
+EaseBeam Codec Pack (io.easebeam.codec)
+=======================================
+Author: Mr.Pora (mrpora@163.com) · Agent 开发工程师 / Vibe Coding 深度用户
+GitHub: https://github.com/Mrpora
+Version: 1.1.0-ffmpeg4.4.5-lgpl
+
+Changelog:
+  v1.1.0-ffmpeg4.4.5-lgpl
+  - 新增 arm64-v8a / x86_64 架构构建脚本支持
+  - 新增 WMA / APE / WavPack / TTA / AMR / ADPCM / PCM 等音频解码与常见封装解复用源码支持
+  - 新增诊断日志快照接口（配合主应用本地脱敏导出）
+  - 修复了一些问题
+
+  v1.0.0-ffmpeg4.4.5-lgpl
+  - 基于 LGPL-2.1 FFmpeg 4.4.5 的 Matroska 转码桥
+  - 新增纯音频 PCM 软解桥（AC-3 / E-AC-3 / DTS / TrueHD / Opus / FLAC / MP2 等）
+  - 修复了一些问题
+
+Diagnostic Logs:
+  This codec pack has no UI and runs inside the EaseBeam TV process. To export redacted
+  diagnostics, open EaseBeam TV Settings -> "导出诊断日志" (or About -> "导出诊断日志"),
+  or run `adb logcat -s EaseBeamCodec` locally.
+
+This separate codec pack contains dynamically linked LGPL-licensed FFmpeg libraries
+built from FFmpeg 4.4.5 with --disable-gpl --disable-nonfree (no GPL/nonfree components):
+  libavutil.so, libswresample.so, libavcodec.so, libavformat.so
+and the EaseBeam native bridge libeasebeam_codec.so (original work of the EaseBeam project).
+
+License: LGPL version 2.1 or later (see COPYING.LGPLv2.1).
+Corresponding source and build scripts: repository `codec/` directory (codec/ffmpeg/build.sh,
+codec/ffmpeg/README.md), FFmpeg upstream source: https://ffmpeg.org/releases/ffmpeg-4.4.5.tar.xz
+Local modifications to FFmpeg (LGPL-compliant, disclosed):
+  1. codec/ffmpeg/patches/0001-matroskadec-ignore-unknown-tracks.patch
+     - libavformat/matroskadec.c: blocks for track numbers not present in the sliced Tracks header
+       are ignored instead of causing a demuxer resync, and the corresponding log line is demoted
+       to verbose. This is required because EaseBeam slices the Matroska Tracks header down to the
+       video track plus one selected audio track while cluster blocks of other tracks remain.
+  2. codec/ffmpeg/patches/0002-matroskaenc-subtitles-simpleblock-and-live-duration.patch
+     - libavformat/matroskaenc.c: subtitle blocks are written as SimpleBlock (carrying keyframe
+       flag), and live mode still emits Info Duration when duration is known (downstream HiPlayer
+       skips embedded subtitles when Duration < 0).
+The FFmpeg shared libraries are loaded dynamically and may be replaced by rebuilding FFmpeg
+from source (including any modifications) and repackaging this codec pack. No signature or
+version gate prevents loading a user-rebuilt codec pack.
+
+This pack does not grant any patent licenses for HEVC/DTS/AC-3 etc.; codec patent licensing
+(if applicable in your jurisdiction) is separate.

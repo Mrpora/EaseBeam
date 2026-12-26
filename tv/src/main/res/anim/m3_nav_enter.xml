@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M3 页面转场·进入（新）页（M3-W4 Task 3，spec §5.1 dur-nav 行：新 1.02→1 淡入 200ms）。
+     红线合规：只动 scale/alpha（§5.3-1）；pivot=中心。消费 token m3_dur_nav_enter
+     （200ms）；与 exit 120ms 错峰=旧淡出先毕、新淡入后毕（spec dur-nav=320ms 错峰口径
+     在窗口级 overridePendingTransition 机制下的落地近似，M3Motion KDoc 披露）。 -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shareInterpolator="false">
+    <scale
+        android:duration="@integer/m3_dur_nav_enter"
+        android:fromXScale="1.02"
+        android:fromYScale="1.02"
+        android:interpolator="@android:interpolator/decelerate_quad"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:toXScale="1.0"
+        android:toYScale="1.0" />
+    <alpha
+        android:duration="@integer/m3_dur_nav_enter"
+        android:fromAlpha="0.0"
+        android:interpolator="@android:interpolator/decelerate_quad"
+        android:toAlpha="1.0" />
+</set>

@@ -1,0 +1,24 @@
+--- a/libavformat/matroskadec.c
++++ b/libavformat/matroskadec.c
+@@ -1623,7 +1623,7 @@
+         if (tracks[i].num == num)
+             return &tracks[i];
+ 
+-    av_log(matroska->ctx, AV_LOG_ERROR, "Invalid track number %"PRIu64"\n", num);
++    av_log(matroska->ctx, AV_LOG_VERBOSE, "Ignoring unknown track number %"PRIu64"\n", num);
+     return NULL;
+ }
+ 
+@@ -3645,7 +3645,11 @@
+     size -= n;
+ 
+     track = matroska_find_track_by_num(matroska, num);
+-    if (!track || size < 3)
++    /* EaseBeam M11 patch: 分片头只保留视频轨+所选音轨，其余轨的块视为可忽略，
++     * 不再返回无效数据导致 demuxer 重同步丢流（LGPL 源码修改已随仓库披露）。 */
++    if (!track)
++        return 0;
++    if (size < 3)
+         return AVERROR_INVALIDDATA;
+ 
+     if (!(st = track->stream)) {

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- M3 tokens (spec §5.1)：动效时长（ms）。
+         插值器用系统：@android:interpolator/fast_out_slow_in 与 @android:interpolator/decelerate——不自建。 -->
+    <integer name="m3_dur_focus">120</integer>
+    <integer name="m3_dur_press">80</integer>
+    <integer name="m3_dur_osd">220</integer>
+    <!-- m3_dur_nav(320)（T3 ②席 I-3 注记）：**无代码消费方**——fade-through 经窗口级
+         overridePendingTransition 落地，跨 Activity 两窗口无法共享同一 320ms 时间线，
+         实际消费=m3_nav_exit(120)+m3_nav_enter(200) 错峰两段（见下）；本 token 保留为
+         spec §5.1 表值锚位（对照/文档口径），勿在代码中引用做时长。 -->
+    <integer name="m3_dur_nav">320</integer>
+    <!-- fade-through 两段错峰子值（spec §5.1 dur-nav 行内钉面：旧淡出 120ms+新淡入
+         200ms——窗口级 overridePendingTransition 落地用，见 M3Motion KDoc 披露）。 -->
+    <integer name="m3_dur_nav_exit">120</integer>
+    <integer name="m3_dur_nav_enter">200</integer>
+    <integer name="m3_dur_toast">150</integer>
+    <integer name="m3_lumen_breath_ms">2800</integer>
+    <integer name="m3_lumen_gather_ms">1200</integer>
+    <integer name="m3_lumen_bloom_ms">260</integer>
+</resources>

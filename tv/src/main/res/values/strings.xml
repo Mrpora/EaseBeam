@@ -1,0 +1,578 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">逸映 EaseBeam</string>
+
+    <!-- 开/关（AddServerDialog 匿名/HTTPS 行沿用；原 MainActivity 区键随 M3-W2 T6 退役删除） -->
+    <string name="switch_on">开</string>
+    <string name="switch_off">关</string>
+
+    <!-- PlayerActivity -->
+    <string name="player_waiting">正在等待投屏…</string>
+    <string name="player_buffering">缓冲中…</string>
+    <string name="player_paused">已暂停</string>
+    <string name="player_playing">播放中</string>
+    <string name="player_stopped">已停止 · 等待下一次投送</string>
+    <string name="player_error">播放出错 · 等待下一次投送</string>
+    <string name="player_codec_pack_missing">未安装解码包：请安装 EaseBeam 解码包后重试</string>
+    <string name="player_codec_pack_untrusted">解码包待信任：请在设置中核对签名并启用</string>
+    <string name="player_codec_pack_mismatch">解码包签名已变更：请在设置中核对并重新信任</string>
+    <string name="player_compat_switched">已切换到内置解码器</string>
+    <string name="player_live">直播</string>
+    <string name="player_resume_from_start">从头开始播放</string>
+    <!-- M12 §4.4 自然播完自动连播提示（下一部片名） -->
+    <string name="player_auto_next">正在播放下一部：%1$s</string>
+    <string name="osd_rewind">快退 %1$d 秒</string>
+    <string name="osd_forward">快进 %1$d 秒</string>
+    <string name="osd_speed">倍速 %1$sx</string>
+    <!-- M12 §4.7 compat 后端不支持倍速反馈 -->
+    <string name="player_speed_unsupported">当前播放模式不支持倍速</string>
+    <string name="time_unknown">--:--</string>
+
+    <!-- W3 T2 续播 toast 右上角卡片（spec §4.3；原 player_resume_toast 合并键随卡片拆分退役——
+         零引用核对在案；M3 恒中文直写 values/，m3_player_* 同惯例） -->
+    <string name="m3_player_resume_title">已从 %1$s 继续</string>
+    <string name="m3_player_resume_hint">返回 从头播放 · 5 秒后消失</string>
+    <!-- W3 T2 播放页内嵌错误视图提示（spec §4.3「按 OK 重试 · BACK 返回」——纯文案渲染，
+         OK 无新增重试逻辑：错误态 OK 走既有 togglePlayPause 语义） -->
+    <string name="m3_player_error_hint">按确认键重试 · 返回键返回上一页</string>
+
+    <!-- PlayerActivity · 字幕与音轨面板（M2 §4.5/D-M2-6，W4 Task 4；默认英文，中文见 values-zh） -->
+    <string name="panel_title">字幕与音轨</string>
+    <string name="panel_section_ext">外挂字幕</string>
+    <string name="panel_section_embedded">内嵌字幕</string>
+    <string name="panel_section_audio">音轨</string>
+    <string name="panel_disable_subtitles">关闭字幕</string>
+    <string name="panel_no_subtitle">暂无可用字幕轨</string>
+    <string name="panel_no_audio">暂无可用音轨</string>
+    <string name="panel_track">轨道 %1$d</string>
+    <string name="panel_lang_zho">中文</string>
+    <string name="panel_lang_eng">英文</string>
+    <string name="subtitle_load_failed">字幕加载失败</string>
+    <!-- ux 修复包 T5（spec §3.5.B-C）：字幕字号/颜色调节行文案（箭头用 MiSans 已覆盖的 ←/→） -->
+    <string name="subtitle_size_label">字幕大小</string>
+    <string name="subtitle_color_label">字幕颜色</string>
+    <string name="subtitle_color_white">白</string>
+    <string name="subtitle_color_yellow">黄</string>
+    <string name="subtitle_color_cyan">青</string>
+    <string name="subtitle_adjuster_value">← %1$s →</string>
+
+    <!-- W3 T3 字幕音轨面板换装新增（spec §4.4/p4 稿帧 2；M3 恒中文直写 values/ 不设 values-zh 键。
+         面板数据侧文案沿用上方 panel_* 双语键零变更，本组键=面板视觉新增元素专用） -->
+    <string name="m3_player_panel_current">● 当前</string>
+    <string name="m3_player_panel_ok_switch">确认 切换</string>
+    <string name="m3_player_panel_ext_badge">外挂 · %1$s</string>
+    <!-- M12 Task 9 抽屉菜单：底部提示行更新；新增抽屉标题/分区标题键 -->
+    <string name="m3_player_panel_hint">上下 选择 · 确认 切换 · 返回 关闭</string>
+    <string name="m3_player_drawer_title">菜单</string>
+    <string name="m3_player_drawer_section_subtitle">字幕</string>
+    <string name="m3_player_drawer_subtitle_reload">重新加载字幕</string>
+    <string name="m3_player_drawer_playlist">播放列表 · %1$s</string>
+    <!-- ux 修复包 T9：VOD 抽屉重排入口行与二级子菜单底部键位提示（箭头用 MiSans 已覆盖的 →） -->
+    <string name="m3_player_drawer_playlist_entry">播放列表</string>
+    <string name="m3_player_drawer_playlist_entry_trailing">%1$s →</string>
+    <string name="m3_player_playlist_overlay_hint">上下 选择 · 确认 切换 · 返回 关闭</string>
+
+    <!-- LAN 浏览链路存活键（M3-W3 T4：NetworkActivity 退役——列表态死键 lan_page_title/
+         lan_section_my_servers/lan_section_add/lan_section_dlna/lan_section_smb/
+         lan_scanning/lan_dlna_empty/lan_smb_empty/lan_hint_longpress/
+         lan_row_needs_creds/lan_cancel/lan_empty_dir/lan_row_free_browse 已删，逐键零引用
+         核对在案（W4 T3 复扫补清 lan_row_free_browse——W3 清理时消费面注记误记
+         ResourceRowView，实消费方为已退役 NetworkActivity 行副题）；存活键
+         消费面=M3HomeActivity（lan_menu_*、lan_delete_*）/M3BrowseActivity（下方浏览态
+         四键——E2E browse_wait_loaded「Loading…」与「items ·」断言锚键，文案逐字不动） -->
+    <string name="lan_menu_edit">编辑</string>
+    <string name="lan_menu_delete">删除</string>
+    <string name="lan_delete_title">删除服务器</string>
+    <string name="lan_delete_confirm">删除“%1$s”？</string>
+    <string name="lan_deleted_toast">已删除</string>
+
+    <!-- M3BrowseActivity · 浏览页新增（M3-W3 T4；spec §4.5；m3_* 恒中文直写 values/ 不设 values-zh 键） -->
+    <!-- M12 Task 6：去掉「返回上一级」父行——m3_browse_parent 键随父行移除（零引用） -->
+    <string name="m3_browse_empty_dir">此文件夹为空</string>
+    <string name="m3_browse_meta_seen">上次看到 %1$d%%</string>
+    <string name="m3_browse_verb_open">打开</string>
+    <string name="m3_browse_verb_refresh">刷新目录</string>
+    <string name="m3_browse_verb_back">上一级</string>
+    <string name="m3_browse_hint_back">返回键离开时会记住这里的位置</string>
+    <!-- M12 Task 5 · SMB 共享列表层（spec §4.3） -->
+    <string name="m3_browse_share_meta">共享文件夹</string>
+    <string name="m3_browse_share_empty">暂无可用共享文件夹</string>
+    <string name="m3_browse_share_input_hint">例如 media、影视</string>
+    <!-- ux 修复包 T11（spec §3.6.1）：SMB 共享枚举三态文案 -->
+    <string name="m3_browse_share_loading">正在获取共享列表…</string>
+    <string name="m3_browse_share_enum_failed">获取共享列表失败：%1$s（按菜单键重试）</string>
+    <!-- M12 Task 6 · 搜索/排序动作行与对话框（spec §4.6；文案逐字） -->
+    <string name="m3_browse_search">搜索</string>
+    <string name="m3_browse_sort">排序</string>
+    <string name="m3_browse_search_title">搜索当前目录</string>
+    <string name="m3_browse_search_hint">输入文件名关键词</string>
+    <string name="m3_browse_search_empty">没有找到匹配项</string>
+    <string name="m3_browse_search_summary">搜索“%1$s” · %2$d 项</string>
+    <string name="m3_browse_sort_title">排序方式</string>
+    <string name="m3_browse_sort_name_asc">名称 A→Z</string>
+    <string name="m3_browse_sort_name_desc">名称 Z→A</string>
+    <string name="m3_browse_sort_size_desc">大小 从大到小</string>
+    <string name="m3_browse_sort_size_asc">大小 从小到大</string>
+    <string name="m3_browse_sort_date_desc">时间 从新到旧</string>
+    <string name="m3_browse_sort_date_asc">时间 从旧到新</string>
+    <string name="m3_browse_sort_summary">排序：%1$s</string>
+
+    <!-- M3BrowseActivity 消费的既有浏览态键（语义逐字承接） -->
+    <string name="lan_loading">加载中…</string>
+    <string name="lan_only_subs">此文件夹内只有字幕文件</string>
+    <string name="lan_retry_hint">按确认键重试</string>
+    <string name="lan_entry_count">%1$d 项 · %2$s</string>
+
+    <!-- AddServerDialog（spec §4.4 全规格） -->
+    <string name="lan_dialog_title_add">添加服务器</string>
+    <string name="lan_dialog_title_edit">编辑服务器</string>
+    <string name="lan_field_type">类型</string>
+    <string name="lan_field_https">HTTPS</string>
+    <string name="lan_field_name">名称</string>
+    <string name="lan_field_host">主机</string>
+    <string name="lan_field_port">端口</string>
+    <string name="lan_field_share">共享名 / 路径</string>
+    <string name="lan_field_username">用户名</string>
+    <string name="lan_field_password">密码</string>
+    <string name="lan_field_anonymous">匿名访问</string>
+    <string name="lan_hint_name">默认取主机名</string>
+    <string name="lan_hint_host">IP 或主机名</string>
+    <string name="lan_hint_dlna_url">设备描述 URL，如 http://192.168.1.5:2869/description.xml</string>
+    <string name="lan_hint_rtsp_url">rtsp:// 完整地址</string>
+    <string name="lan_hint_port">端口</string>
+    <string name="lan_hint_share">共享名或路径 · 留空=根</string>
+    <string name="lan_hint_share_smb">留空则进入后自动展示全部共享</string>
+    <string name="lan_hint_username">可选</string>
+    <string name="lan_hint_password_new">留空=guest / 匿名访问</string>
+    <string name="lan_hint_password_keep">留空保持现有凭据</string>
+    <string name="lan_btn_test">测试连接</string>
+    <string name="lan_btn_save">保存</string>
+    <string name="lan_test_running">正在测试连接…</string>
+    <string name="lan_test_success_entries">连接成功 · 发现 %1$d 项</string>
+    <string name="lan_test_success_shares">连接成功 · 发现 %1$d 个共享</string>
+    <string name="lan_test_success_dlna">连接成功：%1$s</string>
+    <string name="lan_test_success_rtsp">连接成功（SDP）：%1$s</string>
+    <string name="lan_err_host_blank">主机不能为空</string>
+    <string name="lan_err_rtsp_url">RTSP 主机必须是 rtsp:// 开头的完整地址</string>
+    <string name="lan_err_dlna_url">DLNA 主机必须是 http(s):// 开头的完整设备描述 URL</string>
+
+    <!-- LAN 错误类别文案（默认英文，中文见 values-zh；M2-W2 Task 3，键名与 domain LanErrorCategory.resKey 一一对应——裁决 3-B） -->
+    <string name="lan_err_unreachable">无法连接：请检查 IP 地址和网络</string>
+    <string name="lan_err_auth_failed">用户名或密码不正确</string>
+    <string name="lan_err_not_found">找不到共享名或路径</string>
+    <string name="lan_err_timeout">服务器没有响应</string>
+    <string name="lan_err_unsupported">本设备不支持该格式</string>
+    <string name="lan_err_server_error">服务器错误</string>
+    <string name="lan_err_server_deleted">该服务器已被删除，请在网络资源中重新添加</string>
+    <string name="lan_err_source_expired">发现的源已失效——请重新扫描网络</string>
+    <string name="lan_err_source_unavailable">源已不可用——请重新浏览</string>
+    <string name="lan_err_describe_failed">无法获取流描述：请检查 rtsp:// 地址</string>
+    <string name="lan_err_stream_timeout">流超时：请检查网络 UDP 可达性</string>
+    <string name="lan_err_algo_unsupported">不支持服务器采用的加密算法</string>
+    <string name="lan_err_nfs_insecure">NFS 导出需要开启 insecure 选项（请在 NAS 管理设置中启用）</string>
+
+    <!-- SFTP 主机密钥 TOFU（W3 T4，spec §5 F13：首连确认/指纹不符强警告——BACK=拒绝，
+         强警告正文红字 #FF5D5D 走 color/error） -->
+    <string name="lan_sftp_tofu_title">主机密钥验证</string>
+    <string name="lan_sftp_tofu_first_use">首次连接该服务器，请核对服务器公钥指纹：</string>
+    <string name="lan_sftp_tofu_mismatch">主机密钥已变更，可能存在中间人风险</string>
+    <string name="lan_sftp_tofu_mismatch_hint">若您未更换过该服务器的密钥，请勿继续。</string>
+    <string name="lan_sftp_tofu_fingerprint">指纹：%1$s</string>
+    <string name="lan_sftp_tofu_trust">信任并继续</string>
+    <string name="lan_sftp_tofu_connect_anyway">仍要连接</string>
+    <string name="lan_sftp_tofu_reject">取消连接</string>
+    <string name="lan_sftp_tofu_cancelled">已取消连接：主机密钥未确认</string>
+
+    <!-- 历史页/最近播放卡 M1/M2 文案区（M2-W5 Task 5）已随 M3-W2 T6 退役删除——M3 主页
+         文案=m3_recent_*/m3_source_*/m3_time_*（下方区段，语义逐字承接）。 -->
+
+    <!-- M3 主页（M3-W2 Task 1，spec §4.1；D3 裁决：M3 页面文案 values/ 中文直写，
+         新增键不再建 values-zh 对应） -->
+    <string name="m3_app_brand">逸映</string>
+    <string name="m3_app_subtitle">轻逸映照，安静抵达</string>
+    <string name="m3_state_waiting">正在等待投屏 · %s</string>
+    <string name="m3_state_casting">%s 正在投屏</string>
+    <string name="m3_state_no_network">无网络</string>
+    <string name="m3_guide_persistent">同一 Wi-Fi 下可直接投屏（视频 App / 控制中心）</string>
+    <string name="m3_key_name_back">返回</string>
+    <string name="m3_keybar_menu_hint">选项</string>
+    <string name="m3_keybar_back_hint">切后台</string>
+    <string name="m3_tab_keybar_lr">切页</string>
+
+    <!-- M3 主页·最近播放行（M3-W2 Task 2，spec §4.1；文案对照 M2 values-zh history_source_*
+         与 history_time_* 语义逐字承接——恒中文，D3 不建 values-zh 对应） -->
+    <string name="m3_recent_title">最近播放</string>
+    <string name="m3_recent_subtitle">接着看上次没看完的</string>
+    <string name="m3_recent_count">%1$d 条记录</string>
+    <string name="m3_recent_empty_guide">还没有播放记录 · 从网络资源里选一部影片开始</string>
+    <string name="m3_source_lan">%1$s · %2$s</string>
+    <string name="m3_source_deleted">已删除的服务器</string>
+    <string name="m3_source_cast">投屏</string>
+    <string name="m3_source_dlna">DLNA · %1$s</string>
+    <string name="m3_source_disc">SMB · %1$s</string>
+    <string name="m3_time_just_now">刚刚</string>
+    <string name="m3_time_minutes">%1$d 分钟前</string>
+    <string name="m3_time_hours">%1$d 小时前</string>
+    <string name="m3_time_yesterday">昨天</string>
+    <string name="m3_time_days">%1$d 天前</string>
+    <!-- OK 分流红字引导/失败文案（对照 M2 values-zh lan_err_*/history_source_invalid 语义平移） -->
+    <string name="m3_hint_server_deleted">该服务器已删除，请在网络资源中重新添加</string>
+    <string name="m3_hint_server_error">服务器错误</string>
+    <string name="m3_hint_source_expired">发现的源已失效，请重新扫描</string>
+    <string name="m3_hint_source_invalid">源地址已失效，请从手机重新投送</string>
+    <string name="m3_hint_source_unavailable">源已不可用，请重新浏览</string>
+    <!-- 删除/清空就地更新反馈 toast（对照 M2 values-zh lan_deleted_toast/history_* 语义） -->
+    <string name="m3_toast_deleted">已删除</string>
+    <string name="m3_toast_cleared">播放记录已清空</string>
+    <string name="m3_toast_delete_failed">删除失败</string>
+    <string name="m3_toast_clear_failed">清空失败</string>
+    <!-- 键位条动词短语（焦点在最近播放卡时；spec §4.1「动词随焦点对象变化」） -->
+    <string name="m3_keybar_ok_resume">继续播放</string>
+    <string name="m3_keybar_ok_replay">重新播放</string>
+    <string name="m3_keybar_menu_clear">清空记录</string>
+
+    <!-- M3 主页·网络资源行（M3-W2 Task 3，spec §4.1「M2 服务器列表态全行型平移」；
+         文案对照 M2 values-zh lan_section_*/lan_row_* 语义承接+扫描态文案流转；SETUP 卡
+         =spec-only 以 spec §4.1/§4.6 文本为准） -->
+    <string name="m3_res_title">网络资源</string>
+    <string name="m3_res_add">添加服务器…</string>
+    <string name="m3_res_scan_dlna">正在搜索 DLNA 设备…</string>
+    <string name="m3_res_scan_smb">正在搜索 SMB 共享…</string>
+    <string name="m3_res_found">发现 %1$d 台</string>
+    <string name="m3_res_dlna_tag">自动发现</string>
+    <string name="m3_res_guest_tag">免登录</string>
+    <string name="m3_res_needs_creds">需凭据</string>
+    <!-- 键位条动词短语（焦点在资源行卡时；OK 动词随行型，MENU=两路重扫） -->
+    <string name="m3_keybar_ok_open">打开</string>
+    <string name="m3_keybar_ok_direct_play">直接播放</string>
+    <string name="m3_keybar_ok_browse">直接浏览</string>
+    <string name="m3_keybar_ok_add">添加服务器</string>
+    <string name="m3_keybar_ok_creds">填写凭据</string>
+    <string name="m3_keybar_ok_setup">打开设置</string>
+    <string name="m3_keybar_menu_rescan">重新搜索</string>
+
+    <!-- M9 主页 tab 化（2026-12-12 设计增量 spec §2；双排顶栏+两 tab 页文案键族，
+         D3 恒中文 values/ 直写）。tab 名复用既有 m3_recent_title/m3_res_title（逐字核对
+         相同，task-2-report 裁量记录）；SMB 发现头沿既有 m3_res_found/scan 键复用（D6-e）。
+         设置按钮键=「设置」（m3_keybar_ok_setup=「打开设置」键位条动词保留不动——D6-m）。 -->
+    <string name="m9_btn_settings">设置</string>
+    <string name="m9_chip_reachable">可达</string>
+    <string name="m9_chip_unverified">未验证</string>
+    <string name="m9_chip_items">%1$d 项</string>
+    <string name="m9_chip_last_browse">上次浏览 %1$s</string>
+    <string name="m9_chip_anonymous">匿名访问</string>
+    <string name="m9_chip_credential">凭据</string>
+    <string name="m9_chip_resume_count">断点续播 %1$d 条</string>
+    <string name="m9_cta_browse">浏览 ▸</string>
+    <string name="m9_cta_direct_play">直接播放 ▸</string>
+    <string name="m9_watched">看到 %1$d%%</string>
+    <string name="m9_sect_servers">在库服务器 · %1$d 台</string>
+    <string name="m9_sect_found_dlna">发现 · %1$d 台</string>
+
+    <!-- M3 主页·空态/首启（M3-W2 Task 4，spec §4.1/R-V5）：首启引导卡文案；body=AP-V4
+         双协议句同文（与 m3_guide_persistent 键位条常驻句并存——firstRunDone 语义不变） -->
+    <string name="m3_firstrun_title">欢迎使用逸映</string>
+    <string name="m3_firstrun_body">手机与投影仪连同一 Wi-Fi 即可投屏：视频 App 点投屏图标；iPhone/iPad 从控制中心选本设备</string>
+    <string name="m3_firstrun_ok">知道了</string>
+
+    <!-- M3 主页·对话框族（M3-W2 Task 5，spec §4.6）：六对话框 m3_dlg_* 文案全中文（D3
+         values/ 直写）。文案语义对照 M2 values-zh 逐字承接：dialog_rename_*/toast_name_*/
+         toast_rediscover（MainActivity）/history_delete_*/history_clear_*（HistoryActivity）/
+         lan_err_host_blank/lan_err_rtsp_url/lan_field_*/lan_hint_*/lan_dialog_title_add/
+         lan_btn_save（AddServerDialog）。m3_font_notice=MiSans 协议条件 1)（You shall
+         specifically indicate in the Software that You are using MiSans fonts）注明义务
+         （T8 ②席 I-1），落地归宿=设置对话框正文尾；W4 Task 4 Step 2① 只做核对+截图取证 -->
+    <string name="m3_dlg_rename_title">设备名称</string>
+    <string name="m3_dlg_name_hint">请输入新的设备名</string>
+    <string name="m3_dlg_name_blank">名称不能为空</string>
+    <string name="m3_dlg_name_saved">已保存 · 正在重新通告…</string>
+    <string name="m3_dlg_save">保存</string>
+    <string name="m3_dlg_share_pick_title">选择共享文件夹</string>
+    <string name="m3_dlg_share_host">服务器：%1$s</string>
+    <string name="m3_dlg_cancel">取消</string>
+    <string name="m3_dlg_delete_title">删除记录</string>
+    <string name="m3_dlg_delete_confirm">删除“%1$s”？</string>
+    <string name="m3_dlg_delete_ok">删除</string>
+    <string name="m3_dlg_clear_title">清空播放记录</string>
+    <string name="m3_dlg_clear_confirm">清空全部播放记录？</string>
+    <string name="m3_dlg_clear_ok">清空</string>
+    <string name="m3_dlg_add_title">添加服务器</string>
+    <string name="m3_dlg_field_type">类型</string>
+    <string name="m3_dlg_field_host">主机</string>
+    <string name="m3_dlg_field_port">端口</string>
+    <string name="m3_dlg_field_username">用户名</string>
+    <string name="m3_dlg_field_password">密码</string>
+    <string name="m3_dlg_hint_host">IP 或主机名</string>
+    <string name="m3_dlg_hint_rtsp">rtsp:// 完整地址</string>
+    <string name="m3_dlg_hint_port">1-65535</string>
+    <string name="m3_dlg_hint_username">可选</string>
+    <string name="m3_dlg_hint_password">留空=匿名/guest 访问</string>
+    <string name="m3_dlg_field_share">共享名或路径</string>
+    <string name="m3_dlg_hint_share">留空=根：SMB 填共享名，WebDAV/FTP 填路径</string>
+    <string name="m3_dlg_err_host_blank">主机不能为空</string>
+    <string name="m3_dlg_err_host_invalid">主机地址格式不正确</string>
+    <string name="m3_dlg_err_rtsp_url">RTSP 主机必须是 rtsp:// 开头的完整地址</string>
+    <string name="m3_dlg_err_server_error">服务器错误</string>
+    <string name="m3_dlg_settings_title">设置</string>
+    <string name="m3_dlg_set_device_name">设备名</string>
+    <string name="m3_dlg_set_autostart">开机自启</string>
+    <string name="m3_dlg_set_rediscover">重新通告</string>
+    <string name="m3_dlg_switch_on">开</string>
+    <string name="m3_dlg_switch_off">关</string>
+    <string name="m3_dlg_rediscover_toast">正在重新通告…</string>
+    <string name="m3_dlg_diag_title">AirPlay 诊断</string>
+    <string name="m3_dlg_diag_airplay_disabled">AirPlay：未启用</string>
+    <!-- AirPlay 诊断区文案（M6 C-2/AP-V5：airplay_ 前缀键，G7 全中文直写） -->
+    <string name="airplay_diag_ok">AirPlay 广播：正常</string>
+    <string name="airplay_diag_idle">AirPlay 尚未自检（服务未启动）</string>
+    <string name="airplay_diag_disabled">AirPlay 已禁用：%1$s</string>
+    <string name="airplay_diag_port_busy">端口 %1$d 被占用（%2$s）</string>
+    <string name="airplay_diag_reg_failed">mDNS 注册失败（%1$s，错误码 %2$d）</string>
+    <string name="airplay_diag_discovery_failed">mDNS 自发现失败（%1$s）</string>
+    <string name="airplay_diag_engine_failed">AirPlay 引擎不可用（%1$s）</string>
+    <!-- 缓存行（W5 T5/spec §2.2——诚实披露钉面：清理范围仅缩略图缓存，禁「清理全部」措辞） -->
+    <string name="m3_dlg_set_cache">缓存</string>
+    <string name="m3_dlg_set_cache_pending">…</string>
+    <string name="m3_dlg_cache_title">清理缩略图缓存</string>
+    <string name="m3_dlg_cache_confirm">将删除全部视频缩略图（约 %1$s），清理后列表封面将重新抓取。播放进度与服务器配置不受影响。仅缩略图缓存，不涉及其他数据。</string>
+    <string name="m3_dlg_cache_journal_note">缓存损坏时会自动重建</string>
+    <string name="m3_dlg_cache_ok">清理</string>
+    <string name="m3_dlg_cache_toast">已释放 %1$s 缓存空间</string>
+    <!-- M11 外置解码包/开源许可设置行（合规交付物：状态展示+安装说明+去系统卸载+声明可读） -->
+    <string name="m3_dlg_set_codec_pack">解码包</string>
+    <string name="m3_dlg_codec_pack_title">解码包</string>
+    <string name="m3_dlg_codec_pack_installed">已安装 %1$s（%2$s）</string>
+    <string name="m3_dlg_codec_pack_untrusted">待信任 %1$s（%2$s）</string>
+    <string name="m3_dlg_codec_pack_mismatch">签名已变更 %1$s</string>
+    <string name="m3_dlg_codec_pack_missing">未安装</string>
+    <string name="m3_dlg_codec_pack_hint_missing">解码包是独立安装的「EaseBeam 解码包」APK，用于软解 DTS、AC3、TrueHD 等音轨。请把解码包 APK 拷到 U 盘或本机存储，用文件管理器或应用安装器安装后返回本应用，即可自动识别，无需重启。</string>
+    <string name="m3_dlg_codec_pack_hint_installed">解码包已信任并启用，播放兼容片源时会自动加载。\n\n版本：%1$s\n架构：%2$s\n签名：%3$s\n\n可在系统应用管理中卸载或自行重新打包替换解码包；主应用功能不受影响。</string>
+    <string name="m3_dlg_codec_pack_hint_untrusted">检测到解码包，首次使用需要核对签名后才能加载。主应用不绑定固定签名，支持自行编译替换。\n\n版本：%1$s\n架构：%2$s\n签名：%3$s</string>
+    <string name="m3_dlg_codec_pack_hint_mismatch">解码包签名与已信任记录不一致（可能被替换或你重新编译了新包），已暂停加载。\n\n版本：%1$s\n架构：%2$s\n当前签名：%3$s\n已信任：%4$s</string>
+    <string name="m3_dlg_codec_pack_trust">信任并启用</string>
+    <string name="m3_dlg_codec_pack_trust_new">信任新签名</string>
+    <string name="m3_dlg_codec_pack_reset_trust">重置信任</string>
+    <string name="m3_dlg_codec_pack_trusted_toast">已信任当前解码包签名</string>
+    <string name="m3_dlg_codec_pack_trust_reset_toast">已重置解码包信任记录</string>
+    <string name="m3_dlg_codec_pack_uninstall">去系统卸载</string>
+    <string name="m3_dlg_codec_pack_uninstall_failed">无法打开系统卸载，请在系统设置的应用管理中卸载</string>
+    <string name="m3_dlg_codec_pack_close">知道了</string>
+    <string name="m3_dlg_license">开源许可</string>
+    <string name="m3_dlg_about">关于</string>
+    <string name="m3_dlg_about_title">关于逸映</string>
+    <string name="m3_dlg_about_version">版本：%1$s</string>
+    <string name="m3_dlg_about_author">作者：Mr.Pora（mrpora@163.com）\nAgent 开发工程师 / Vibe Coding 深度用户</string>
+    <string name="m3_dlg_about_homepage">作者主页：https://github.com/Mrpora</string>
+    <string name="m3_dlg_about_changelog_title">版本更新记录</string>
+    <string name="m3_dlg_about_changelog_body">v1.1.0\n• 新增图片、纯文本与 Markdown 文件查看器\n• 新增纯音频播放界面\n• 新增本地脱敏诊断日志导出（支持局域网临时下载）\n• 扩充外置解码包源码音视频格式与 64 位架构支持\n• 修复了一些问题\n\nv1.0.0\n• DLNA / UPnP 与 AirPlay 双协议投屏接收\n• SMB / WebDAV / FTP / SFTP / NFS / RTSP 局域网浏览播放\n• IPTV 直播（M3U / TXT / TVBox、EPG 节目单与回看）\n• 4K HDR 播放、字幕样式调节、断点续播与封面缓存\n• 外置解码包纯音频软解（AC-3 / E-AC-3 / DTS / TrueHD）\n• 配套遥控加密配对协议（companion-v1）\n• 修复了一些问题</string>
+    <string name="m3_dlg_export_log">导出诊断日志</string>
+    <string name="m3_dlg_export_log_title">导出诊断日志</string>
+    <string name="m3_dlg_export_log_working">正在收集并脱敏本地日志…</string>
+    <string name="m3_dlg_export_log_done">已导出脱敏日志（%1$d 行，%2$s）\n\n本地路径：\n%3$s</string>
+    <string name="m3_dlg_export_log_download">\n\n局域网临时下载（3 分钟或关闭弹窗后自动失效）：\n%1$s</string>
+    <string name="m3_dlg_export_log_no_lan">\n\n未检测到可用局域网 IPv4，可通过 adb pull 提取上述本地文件。</string>
+    <string name="m3_dlg_export_log_privacy">\n\n说明：日志仅保存在本机并已自动脱敏地址与凭据，不会上传到任何服务器。</string>
+    <string name="m3_dlg_export_log_failed">日志导出失败：%1$s</string>
+    <string name="m3_dlg_license_title">开源许可声明</string>
+    <string name="m3_dlg_license_load_failed">许可声明读取失败</string>
+    <string name="m3_dlg_done">完成</string>
+    <string name="m3_font_notice">本应用使用 MiSans 字体</string>
+
+    <!-- M12 §4.7 TV 播放器 OSD 键位提示行：文案全中文 values/ 直写（键帽「确认/菜单」来自
+         CastKeycaps 常量，中文键名上/下/左右走资源）。渲染串=
+         「确认 暂停/播放 · 上 加速 · 下 减速 · 左右 快退/快进 · 菜单 选项」。 -->
+    <string name="m3_player_key_up">上</string>
+    <string name="m3_player_key_down">下</string>
+    <string name="m3_player_key_lr">左右</string>
+    <string name="m3_player_hint_ok">暂停/播放</string>
+    <string name="m3_player_hint_up">加速</string>
+    <string name="m3_player_hint_down">减速</string>
+    <string name="m3_player_hint_lr">快退/快进</string>
+    <string name="m3_player_hint_menu">选项</string>
+
+    <!-- M3 主页·直播 tab（直播源功能 spec §3.1/D6；A2.1 第三胶囊 tab/空态/源卡骨架。
+         文案全中文 values/ 直写（G7 新键不写 values-zh），新增 CJK 已核对两份 MiSans
+         子集 cmap 覆盖；G6 键帽「确认/菜单」走 CastKeycaps 常量。 -->
+    <string name="m3_live_tab">直播</string>
+    <string name="m3_live_empty">还没有直播源 · 点击添加</string>
+    <string name="m3_live_add">添加直播源…</string>
+    <string name="m3_live_summary">%1$d 个频道 · %2$d 个分组 · 上次刷新 %3$s</string>
+    <string name="m3_live_badge_normal">正常</string>
+    <string name="m3_live_badge_refreshing">刷新中</string>
+    <string name="m3_live_badge_failed">刷新失败：%1$s</string>
+    <string name="m3_live_badge_epg_failed">节目单失败：%1$s</string>
+    <string name="m3_live_badge_stale">已过期</string>
+    <string name="m3_live_menu_refresh">刷新</string>
+    <string name="m3_live_menu_edit">编辑</string>
+    <string name="m3_live_menu_delete">删除</string>
+    <string name="m3_live_cta_enter">进入直播</string>
+    <string name="m3_keybar_live_enter">进入直播</string>
+    <string name="m3_keybar_live_add">添加直播源</string>
+    <string name="m3_keybar_live_menu">操作</string>
+
+    <!-- 直播源管理（A2.2，spec §3.1/§3.2）：多字段表单/高级折叠/预览/x-tvg-url 预填提示/
+         删除确认/菜单（刷新节目单键留给 MVP-B，A2 菜单不显示；错误码文案 live_error_* 供
+         A2.3 UI 层映射 LiveErrorCode）。全中文 values/ 直写，A2.2 check_cmap.py 门禁覆盖。 -->
+    <string name="m3_live_form_add_title">添加直播源</string>
+    <string name="m3_live_form_edit_title">编辑直播源</string>
+    <string name="m3_live_form_field_name">名称</string>
+    <string name="m3_live_form_hint_name">直播源名称</string>
+    <string name="m3_live_form_field_url">订阅地址</string>
+    <string name="m3_live_form_hint_url">仅支持 http/https 订阅地址</string>
+    <string name="m3_live_form_field_epg">EPG 地址</string>
+    <string name="m3_live_form_hint_epg">可选，支持 .xml / .xml.gz</string>
+    <string name="m3_live_form_epg_prefilled">使用订阅源自带节目单地址</string>
+    <string name="m3_live_form_advanced_label">高级选项（User-Agent、Referer）</string>
+    <string name="m3_live_form_advanced_show">展开</string>
+    <string name="m3_live_form_advanced_hide">收起</string>
+    <string name="m3_live_form_field_ua">User-Agent</string>
+    <string name="m3_live_form_hint_ua">可选，不超过 512 字符</string>
+    <string name="m3_live_form_field_referer">Referer</string>
+    <string name="m3_live_form_hint_referer">可选，不超过 512 字符</string>
+    <string name="m3_live_form_preview_action">解析预览</string>
+    <string name="m3_live_form_save">保存</string>
+    <string name="m3_live_form_previewing">正在解析订阅源…</string>
+    <string name="m3_live_form_preview_summary">解析到 %1$d 个频道 · %2$d 个分组</string>
+    <string name="m3_live_form_err_name_required">请输入直播源名称</string>
+    <string name="m3_live_form_err_name_too_long">名称不能超过 40 个字</string>
+    <string name="m3_live_form_err_url_required">请输入订阅地址</string>
+    <string name="m3_live_form_err_url_invalid">地址格式错误，仅支持 http/https</string>
+    <string name="m3_live_form_err_epg_invalid">EPG 地址格式错误，仅支持 http/https</string>
+    <string name="m3_live_form_err_ua_invalid">User-Agent 不能包含换行或控制字符</string>
+    <string name="m3_live_form_err_ua_too_long">User-Agent 不能超过 512 字符</string>
+    <string name="m3_live_form_err_referer_invalid">Referer 不能包含换行或控制字符</string>
+    <string name="m3_live_form_err_referer_too_long">Referer 不能超过 512 字符</string>
+    <string name="m3_live_form_err_preview_failed">订阅源解析失败，请重试</string>
+    <string name="m3_live_menu_refresh_epg">刷新节目单</string>
+    <!-- B.1 EPG 缓存状态文案（spec §6/L-B-12；HUD/节目单侧消费于 B.2/B.3，先落键） -->
+    <string name="m3_live_epg_stale">节目单已过期</string>
+    <string name="m3_live_epg_partial">节目单不完整，已裁剪部分节目</string>
+    <string name="m3_live_delete_title">删除直播源</string>
+    <string name="m3_live_delete_confirm">删除“%1$s”？</string>
+    <string name="live_error_invalid_url">地址格式错误</string>
+    <string name="live_error_connect_timeout">连接超时</string>
+    <string name="live_error_http_status">服务器返回 HTTP %1$d</string>
+    <string name="live_error_too_large">订阅内容过大</string>
+    <string name="live_error_single_stream">该地址是单个播放流不是订阅源</string>
+    <string name="live_error_unsupported_format">不支持的订阅源格式</string>
+    <string name="live_error_no_channels">未解析到频道</string>
+    <string name="live_error_cache_too_large">缓存内容过大</string>
+    <string name="live_error_epg_parse_failed">EPG 解析失败</string>
+    <string name="live_error_no_catchup">该节目不支持回看</string>
+    <string name="live_error_dtd_forbidden">EPG 格式被拒绝</string>
+    <string name="live_error_airplay_busy">正在投屏，请结束后再试</string>
+    <string name="live_error_service_timeout">投屏服务启动中，请稍后重试</string>
+
+    <!-- A3a.6 直播播放页状态/错误/HUD 文案（spec §3.4/D7/G6；键帽字「确认/菜单/返回」
+         经 CastKeycaps/m3_key_name_back 注入格式参数，不在本文件拼键帽）。 -->
+    <string name="live_status_switching">正在换台…</string>
+    <string name="live_status_retrying">线路重试中…</string>
+    <string name="live_status_paused">已暂停</string>
+    <string name="live_catchup_ended">回看结束</string>
+    <string name="live_error_no_line">该频道暂无可用线路</string>
+    <string name="live_error_catchup">回看加载失败</string>
+    <string name="live_error_multicast_hint">组播地址不可达，请检查局域网与路由器组播设置</string>
+    <string name="live_error_unsupported_codec_hint">当前设备不支持该频道的音视频编码</string>
+    <string name="live_error_retry">重试</string>
+    <string name="live_error_hint_channel">%1$s 重试 · %2$s 换线 · %3$s 选项</string>
+    <string name="live_error_hint_catchup">%1$s 重试 · %2$s 回当前频道</string>
+    <string name="live_hud_line_pos">线路 %1$d/%2$d</string>
+    <string name="live_hint_ok">频道列表</string>
+    <string name="live_key_updown">上下</string>
+    <string name="live_hint_updown">换台</string>
+    <string name="live_hint_lr">换线</string>
+
+    <!-- B.3 回看态（spec §3.3/§3.4/L-B-5/6）：底栏键位提示左右动词=快退/快进（键帽「左右」
+         复用 m3_player_key_lr）；未知时长（durationMs()<=0）回看源左右忽略的 HUD 提示逐字。 -->
+    <string name="live_hint_lr_seek">快退/快进</string>
+    <string name="live_catchup_no_seek">该回看暂不支持快进</string>
+
+    <!-- A4.1 频道覆盖层（spec §3.3/G6/G7）：标题/合成「全部频道」组标签/空态/线路徽标/
+         覆盖层键位提示行（QA-3：`上下 选择 · 左右 切列 · 确认 切换 · 返回 关闭`；
+         键帽「确认」经 CastKeycaps、「返回」经 m3_key_name_back、「上下/左右」复用
+         live_key_updown/m3_player_key_lr 注入格式参数，本文件不拼键帽字面量）。 -->
+    <string name="live_overlay_title">频道列表</string>
+    <string name="live_overlay_group_all">全部频道</string>
+    <string name="live_overlay_empty">暂无频道</string>
+    <string name="live_overlay_line_badge">%1$d 线</string>
+    <string name="live_overlay_hint">%1$s 选择 · %2$s 切列 · %3$s 切换 · %4$s 关闭</string>
+
+    <!-- A4.2 抽屉直播分区（spec §3.4/L-A3-9）：分区标题=频道信息/线路（节目单属 MVP-B，
+         A4 无 EPG 不显示；字幕/音轨复用既有分区键）。线路行文案=既有 live_hud_line_pos
+         「线路 x/y」+ 可选线路名（「 · 」分隔），失败线经 live_drawer_line_failed 尾附
+         「×」标记（本文件不拼键帽字面量）。 -->
+    <string name="live_drawer_section_channel">频道信息</string>
+    <string name="live_drawer_section_line">线路</string>
+    <string name="live_drawer_line_failed">%1$s ×</string>
+
+    <!-- B.2 EPG HUD/覆盖层第三列/抽屉节目单（spec §3.3/§3.4/L-B-2/3/4）：日期分隔行标签
+         （昨天复用既有 m3_time_yesterday；星期名按 Calendar.DAY_OF_WEEK 1=周日..7=周六
+         取 live_epg_weekday_*）、HUD 下一节目格式、回看小标、空态；三态提示复用既有
+         live_error_no_catchup「该节目不支持回看」（本文件不拼键帽字面量）。 -->
+    <string name="live_hud_epg_next">下一 %1$s</string>
+    <string name="live_epg_day_today">今天</string>
+    <string name="live_epg_day_tomorrow">明天</string>
+    <string name="live_epg_day_date_weekday">%1$d月%2$d日 %3$s</string>
+    <string name="live_epg_weekday_sun">星期日</string>
+    <string name="live_epg_weekday_mon">星期一</string>
+    <string name="live_epg_weekday_tue">星期二</string>
+    <string name="live_epg_weekday_wed">星期三</string>
+    <string name="live_epg_weekday_thu">星期四</string>
+    <string name="live_epg_weekday_fri">星期五</string>
+    <string name="live_epg_weekday_sat">星期六</string>
+    <string name="live_epg_catchup_badge">回看</string>
+    <string name="live_epg_empty">暂无节目单</string>
+    <string name="live_drawer_section_epg">节目单</string>
+
+    <!-- M3 投屏接收页（M3-W4 Task 1，spec §4.2 四态表/p3 稿帧 1-2；文案全中文 values/
+         直写，D3 不建 values-zh 对应）。品牌句复用 m3_app_brand（StatusBarView 同惯例
+         ——字距由 M3Text.Display letterSpacing .14em 承担，p3 稿字面「轻 投」的空格
+         不落键）；引导句复用 m3_guide_persistent（AP-V3 双协议句同文）。 -->
+    <string name="m3_cast_idle_pill">正在等待投屏</string>
+    <string name="m3_cast_device_line">%1$s · %2$s</string>
+    <string name="m3_cast_connecting_addr">%1$s · 正在建立连接…</string>
+    <!-- toast 文案清单两条（spec §4.2 装面；M8 P-A 三死键清理：断开/抢占/连接失败三键
+         37237ad 引入即死、E-5 双证零引用——会话断开/失败走 reason 动态原文 superset，
+         spec v1.5 勘误②）。触发时机：取消/停止两条本页按键路径消费（M3CastActivity
+         BACK 分支 / CastUiBus GoHome 落点）。 -->
+    <string name="m3_toast_cast_cancelled">已取消连接</string>
+    <string name="m3_toast_cast_stopped">已停止投屏</string>
+    <!-- 键位条动词（待机态：MENU 设置 / BACK 切后台——BACK 复用 m3_keybar_back_hint） -->
+    <string name="m3_keybar_menu_settings">设置</string>
+    <!-- M3-W4 Task 2：已连接两态终装。镜像 castbar 顶栏（绿点+%s 正在镜像 · 局域网
+         直连+键位提示）；镜像画面渲染面提示仅 debug 构建显示（ApplicationInfo
+         FLAG_DEBUGGABLE 门，release 只剩黑帧 SurfaceView——plan Task 2 Interfaces）；音频
+         音量提示行（§7 音量键=系统音量，无进度条——姊妹 spec §9 诚实省略）。 -->
+    <string name="m3_cast_mirror_placeholder">镜像画面渲染面</string>
+    <string name="m3_cast_mirroring_line">%1$s 正在镜像 · 局域网直连</string>
+    <string name="m3_cast_mirroring_keys">确认 调出控制条 · 返回 停止镜像</string>
+    <string name="m3_cast_audio_placeholder">正在音频投屏</string>
+    <!-- M-1 修复（spec §4.2 已连接·纯音频行「连接方名」要素）：%1$s=peer 设备名；
+         peer 空/blank 时诚实省略该行（applyAudioContent 装配）。 -->
+    <string name="m3_cast_audio_peer">连接方：%1$s</string>
+    <string name="m3_cast_audio_volume_hint">音量请用遥控器音量键调节</string>
+
+    <!-- Companion 手机遥控与配对（仅使用 MiSans 子集已覆盖汉字，check_cmap 校验） -->
+    <string name="m3_dlg_set_companion">手机遥控</string>
+    <string name="m3_dlg_companion_title">手机遥控与配对</string>
+    <string name="m3_dlg_companion_on">已开 · %1$d 台</string>
+    <string name="m3_dlg_companion_off">已关</string>
+    <string name="m3_dlg_companion_toggle">允许手机遥控</string>
+    <string name="m3_dlg_companion_addr">地址：%1$s</string>
+    <string name="m3_dlg_companion_addr_idle">地址：未启动</string>
+    <string name="m3_dlg_companion_devices">已配对设备 · %1$d 台</string>
+    <string name="m3_dlg_companion_empty">暂未配对手机</string>
+    <string name="m3_dlg_companion_remove">移除</string>
+    <string name="m3_dlg_companion_clear">清空全部设备</string>
+    <string name="m3_dlg_companion_cleared">已清空全部设备</string>
+    <string name="m3_dlg_companion_pair_title">手机请求配对</string>
+    <string name="m3_dlg_companion_pair_body">设备：%1$s\n\n配对码：%2$s\n\n请在手机输入上方 6 位数字</string>
+    <string name="m3_dlg_companion_pair_cancel">取消配对</string>
+    <string name="m3_viewer_loading">正在加载…</string>
+    <string name="m3_viewer_load_failed">加载失败，请返回重试</string>
+    <string name="m3_viewer_truncated">文件较大，仅预览前 1 MB</string>
+    <string name="m3_viewer_hint_image">左右切图 · OK 缩放 · 返回退出</string>
+    <string name="m3_viewer_hint_doc">上下滚动 · 左右翻页 · 返回退出</string>
+    <string name="m3_browse_unsupported_file">暂不支持预览此文件格式（%1$s）</string>
+    <string name="m3_player_audio_playing">正在播放音频</string>
+</resources>

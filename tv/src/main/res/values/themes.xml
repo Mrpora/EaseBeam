@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 近黑底（spec §4.4 投影仪黑位适配：纯黑在投影上呈灰色，页面背景用 #0E0E12；
+         Task 9 按 spec 落地，替换此前的纯黑占位） -->
+    <style name="Theme.EaseBeam" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/bg_main</item>
+    </style>
+
+    <!-- 开屏窗口底色（ux T1，spec §3.1.A）：仅挂 M3HomeActivity——窗底=开屏首帧近似底色
+         `splash_bg_deep`，starting window/首帧前窗口不再纯黑（动画 0ms 值对齐同色）。 -->
+    <style name="Theme.EaseBeam.Launch" parent="Theme.EaseBeam">
+        <item name="android:windowBackground">@color/splash_bg_deep</item>
+    </style>
+</resources>

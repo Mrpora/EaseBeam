@@ -1,0 +1,39 @@
+--- a/lib/raop.c
++++ b/lib/raop.c
+@@ -31,6 +31,7 @@
+ #include "compat.h"
+ #include "raop_rtp_mirror.h"
+ #include "raop_ntp.h"
++#include "http_endpoints.h" /* EaseBeam T-D3 (patch 0004): AirPlay HTTP endpoint face (glue) */
+ 
+ 
+ /* libplist-2.3.0  API change */
+@@ -263,7 +264,11 @@
+     }
+ 
+  /* this rejects messages from _airplay._tcp for video streaming protocol unless bool raop->hls_support is true*/   
+-    if (!cseq && !raop->hls_support && !ble) {
++    /* EaseBeam T-D3 (patch 0004): endpoint-face requests must always be
++     * answered even without a CSeq (D-AP0: a /play rejection response only
++     * exists if the request is not silently dropped; see
++     * airplay/http_endpoints.h). */
++    if (!cseq && !raop->hls_support && !ble && !easebeam_http_endpoint_url(url)) {
+         logger_log(raop->logger, LOGGER_INFO, "ignoring AirPlay video streaming request (use option -hls to activate HLS support)");
+         return;
+     }
+@@ -406,6 +411,15 @@
+ 
+     logger_log(raop->logger, LOGGER_DEBUG, "Handling request %s with URL %s", method, url);
+     raop_handler_t handler = NULL;
++    /* EaseBeam T-D3 (patch 0004): the AirPlay HTTP endpoint face
++     * (/server-info /stream.xml /reverse /play /photo /slideshowFeatures —
++     * D-AP0/D-AP9, see airplay/http_endpoints.h) is served ahead of the
++     * upstream (HLS-oriented) dispatch; upstream has no route for
++     * /stream.xml /photo /slideshowFeatures and would fall through to the
++     * default 200 OK, which is forbidden for the /photo family. */
++    if (easebeam_http_endpoint_face(conn, request, *response, &response_data, &response_datalen)) {
++        goto finish;
++    }
+     if (!hls_request && !strcmp(protocol, "RTSP/1.0")) {
+         if (!strcmp(method, "POST")) {
+             if (!strcmp(url, "/feedback")) {

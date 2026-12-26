@@ -1,0 +1,10 @@
+<resources>
+    <!-- M9 主页双排顶栏（Task 2 声明/Task 3 实体）：第一排设置按钮 id——TabBarView pill
+         nextFocusUp 指向（D6-j 对称回跳）；编程式主页首个显式 id，后续顶栏组件沿用本文件。 -->
+    <item type="id" name="m9_settings_btn" />
+    <!-- ux 修复包 T5：抽屉调节行回调与值视图 tag（LEFT/RIGHT 键位分派与原地刷新） -->
+    <item type="id" name="tag_adjuster_callback" />
+    <item type="id" name="tag_adjuster_value_view" />
+    <!-- ux 修复包 T9：抽屉播放列表入口行标记（OK/RIGHT 打开二级子菜单） -->
+    <item type="id" name="tag_playlist_entry_row" />
+</resources>

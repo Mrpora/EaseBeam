@@ -1,0 +1,23 @@
+<!-- M9 主页第一排设置按钮图标（D6-m 裁决：废除 ⚙ emoji 字符、自绘 vector——M3 §7-4
+     禁 emoji 字符；MiSans 子集不含 U+2699）。路径描边齿轮 24dp：中央圆环+8 根 45° 均分齿，
+     stroke 白底——色由消费侧 tint 控制（accent 选中态/灰常态双态）。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 中央圆环 r=6 -->
+    <path
+        android:pathData="M12,6 a6,6 0 1,0 0,12 a6,6 0 1,0 0,-12"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <!-- 8 齿：内端 r=7.5 / 外端 r=10，自 0° 起每 45° 一根 -->
+    <path
+        android:pathData="M12,4.5 L12,2 M17.3,6.7 L19.07,4.93 M19.5,12 L22,12 M17.3,17.3 L19.07,19.07 M12,19.5 L12,22 M6.7,17.3 L4.93,19.07 M4.5,12 L2,12 M6.7,6.7 L4.93,4.93"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+</vector>

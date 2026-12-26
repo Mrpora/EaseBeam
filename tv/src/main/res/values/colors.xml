@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#000C39</color>
+
+    <!-- spec §4.4 UI 视觉规范（Task 9 落地）：投影仪黑位适配——主背景禁纯黑，用近黑 -->
+    <color name="bg_main">#0E0E12</color>
+    <color name="card_bg">#1C1C24</color>
+    <color name="text_primary">#F2F2F7</color>
+    <color name="text_secondary">#9E9EA8</color>
+    <color name="accent">#4C8DFF</color>
+    <color name="success">#34C77B</color>
+    <color name="error">#FF5D5D</color>
+    <!-- ux T3/T5b（spec §3.3.1 中央状态 pill 行）：osd_scrim 播放器专用化——消费面仅
+         PlayerChrome 状态 pill；T5b 由 α0x59 升级为 α0xCC（80% 不透明，留 20% 透视） -->
+    <color name="osd_scrim">@color/player_scrim_80</color>
+    <!-- 播放页视频区黑底（spec §4.2：PlayerView 黑底；黑位适配仅约束页面背景） -->
+    <color name="player_black">#000000</color>
+    <!-- 焦点行/表单行聚焦微亮底（spec §4.2「背景微亮」；fix r2 M-4 迁移自代码常量 0x14FFFFFF） -->
+    <color name="focus_fill">#14FFFFFF</color>
+    <!-- 添加服务器对话框编辑器底（近黑阶；fix r2 M-4 迁移自代码常量 0xFF2A2A35） -->
+    <color name="editor_bg">#FF2A2A35</color>
+
+    <!-- M3 tokens (spec §2.1)：深色单主题，值照抄 spec（dp/px 口径偏离披露见 plan Task 2 注与 W1 commit） -->
+    <color name="m3_bg">#10161A</color>
+    <color name="m3_surface">#161E23</color>
+    <color name="m3_surface_2">#1B252B</color>
+    <color name="m3_divider">#263038</color>
+    <color name="m3_text_primary">#E8ECF0</color>
+    <color name="m3_text_secondary">#9AA6AD</color>
+    <color name="m3_text_tertiary">#7B8790</color>
+    <color name="m3_text_disabled">#5C6870</color>
+    <!-- M12：全应用主色统一为蓝（spec §4.1/§4.2；替换旧青绿色值） -->
+    <color name="m3_accent">#38B6F0</color>
+    <color name="m3_accent_dim">#1B3A50</color>
+    <color name="m3_error">#E0655A</color>
+    <!-- M3-W3 T4：面包屑「/」分隔色（spec §4.5 #37434B——p5 稿 .crumb span） -->
+    <color name="m3_browse_crumb_sep">#37434B</color>
+    <!-- ux T1（spec §3.1.A）：开屏窗底常量——Launch windowBackground 与开屏动画 0ms 值
+         共同对齐此深蓝（窗底即画面，starting window/首帧前不再纯黑；R2-P3-6 对齐口径） -->
+    <color name="splash_bg_deep">#041A3C</color>
+    <!-- ux T5b（2026-12-23 用户截图复核覆写 T3 α0x59，spec §3.3.1）：播放器专用浮层
+         三色——背景不透明度提升至 80%（α0xCC，保留 20% 薄膜透视感），配合播放器专用
+         亮阶文字确保在纯白/浅灰画面下均 ≥ 4.5:1 WCAG AA 可读性。仅播放器范围消费
+         （PlayerChrome/PlayerDrawer/LiveChannelOverlay 直播面板）；主页/浏览页共享色
+         （m3_surface/m3_accent_dim/m3_text_*/m3_accent 等）与共享渐变数组
+         （CastKeycaps.FADE_SCRIM_BOTTOM）严禁触碰。 -->
+    <color name="player_scrim_80">#CC000000</color>
+    <color name="player_surface_80">#CC161E23</color>
+    <color name="player_accent_80">#CC1B3A50</color>
+    <!-- ux T5b：播放器专用高对比度亮阶文字色（不触碰共享 m3_text_* / m3_accent） -->
+    <color name="player_text_secondary">#D8E0E6</color>
+    <color name="player_text_tertiary">#C4CED6</color>
+    <color name="player_accent_readable">#6DD0FF</color>
+    <item name="m3_focus_dim" format="float" type="dimen">0.55</item>
+</resources>

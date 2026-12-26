@@ -1,0 +1,764 @@
+{
+  "name": "easebeam-mascot",
+  "source": "EaseBeam（逸映）官方看板娘",
+  "lang": "zh",
+  "layers": {
+    "identity": {
+      "age": 12,
+      "gender": "female",
+      "en": "A cute chibi-proportioned East Asian girl mascot, modern cozy home-tech vibe, roughly 2.3-head tall rounded proportions",
+      "text": "Q 版约 2.3 头身萌系少女形象，现代居家科技看板娘",
+      "source": "inferred"
+    },
+    "face": {
+      "en": "Soft rounded chibi face with rosy peach cheeks, large sparkling bright cyan eyes with dark pupils and clean white catchlights, small thin dark curved eyebrows, tiny nose dot, cheerful open-mouth smile showing a coral tongue",
+      "text": "圆润 Q 版小脸、淡粉腮红、明亮大青眼含高光、细弯眉、小巧开心张口笑",
+      "source": "stated"
+    },
+    "hair": {
+      "en": "Short fluffy dark midnight-navy bob hair with swept bangs and subtle cyan inner peek highlights on the left side (viewer's left), wearing a glowing bright cyan crescent-moon hairclip tucked neatly on the left side of her head (viewer's right)",
+      "text": "深藏青色齐耳短波波头、微碎刘海、内侧青色挑染（画面左侧），左侧发间（画面右侧）别着发光青色月牙发夹",
+      "source": "stated"
+    },
+    "build": {
+      "en": "Small adorable rounded chibi build with short arms and short legs, relaxed upright standing posture, empty hands resting softly at her sides",
+      "text": "圆润可爱 Q 版身材，短手短脚，正面自然站姿，双手空着微垂于身侧",
+      "source": "stated"
+    },
+    "skin": {
+      "en": "Fair smooth warm-peach skin with soft pink cheek blush",
+      "text": "白皙光滑暖调肤色，脸颊带柔和粉晕",
+      "source": "inferred"
+    },
+    "backCue": {
+      "en": "Rounded dark midnight-navy bob hair ending neatly above the shoulders, the folded oversized dark navy hoodie hood resting flat on the upper back, plain dark navy hoodie back with subtle rounded hem",
+      "text": "深藏青波波头齐肩收尾，连帽自然贴在后背上方，卫衣背面简洁无图案、圆润下摆",
+      "source": "inferred"
+    }
+  },
+  "outfits": {
+    "default": {
+      "label": "常服 · 深海青连帽卫衣",
+      "top": {
+        "en": "an oversized dark midnight-blue cozy pullover hoodie worn as a mini hoodie dress, with a relaxed hood, two straight glowing cyan drawstrings hanging from the neckline, subtle thin cyan seam lines near the shoulders, a large front kangaroo pocket edged with a thin cyan trim, and slightly baggy long sleeves with ribbed cuffs",
+        "text": "宽松深海藏青连帽卫衣（长款可作卫衣裙），领口两条青色抽绳，肩部细青线装饰，前置袋鼠口袋带细青色滚边，宽松微堆叠长袖",
+        "source": "stated"
+      },
+      "bottom": {
+        "en": "bare legs extending from beneath the oversized hoodie hem down to short dark midnight-navy ankle socks with clean rounded toes",
+        "text": "卫衣下摆之下露腿，搭配深藏青色及踝短袜",
+        "source": "stated"
+      },
+      "details": [
+        {
+          "slot": "hair",
+          "en": "the glowing bright cyan crescent-moon hairclip tucked neatly into the short dark midnight-navy bob hair",
+          "text": "别在深藏青短发上的发光青色月牙发夹",
+          "source": "stated"
+        },
+        {
+          "slot": "neck",
+          "en": "the relaxed dark midnight-blue hoodie neckline and the two straight bright cyan drawstrings hanging at the chest",
+          "text": "深藏青卫衣领口与垂在胸前的两条青色抽绳",
+          "source": "stated"
+        },
+        {
+          "slot": "sleeve",
+          "en": "one baggy dark midnight-blue hoodie sleeve cuff with its thin ribbed edge and relaxed wrist opening",
+          "text": "宽松深藏青卫衣单只袖口与罗纹收口",
+          "source": "inferred"
+        },
+        {
+          "slot": "feet",
+          "en": "short dark midnight-navy ankle socks with clean rounded toes standing on a flat surface",
+          "text": "深藏青色及踝短袜与圆润脚尖",
+          "source": "inferred"
+        }
+      ],
+      "overrides": {},
+      "look": {
+        "id": "anime-chibi",
+        "label": {
+          "zh": "Q版动漫",
+          "en": "Anime Chibi",
+          "ja": "デフォルメアニメ"
+        },
+        "medium": "drawn",
+        "style": "A clean 2D Japanese chibi anime mascot illustration: cute rounded roughly 2.3-head tall proportions, crisp confident dark outlines of even weight, cel shading with one soft shadow tone and clean sharp highlights, flat vivid colors, large expressive anime eyes with clear white catchlights, small simplified nose and mouth, hair drawn in smooth clumps with glossy highlight bands. Fabric folds drawn as simple clean lines.",
+        "clean": "Plain pure white background, evenly lit, with at most a faint soft shadow under the feet. Exactly one character, empty hands, no props, no text, no watermark.",
+        "neg": "photograph, photorealistic, realistic skin texture, pores, film grain, 3D render, CGI, semi-realistic, painterly, watercolor, sketch, rough lines, messy lines, heavy shading, gradient background, character sheet, multiple views, sticker border, white outline sticker, holding objects, tall realistic proportions"
+      },
+      "views": {
+        "front-full": {
+          "current": 1,
+          "versions": [
+            {
+              "v": 1,
+              "id": "easebeam-mascot/default/front-full/v1",
+              "file": "default/front-full.v1.png",
+              "sha256": "389f164caea3b7812c5dff9ddcdf955d1e8422b2890e2d5e0e846bb25b04a828",
+              "model": "qwen",
+              "seed": 20261601,
+              "prompt": "Full-body front view: she stands straight and faces the camera squarely, shoulders, hips and feet square to the camera, her face pointing straight at the camera with her nose on the vertical centre line of her face and both ears equally visible, arms relaxed at her sides, the whole figure from head to feet visible and centered, with margin above the head and below the feet. A cute chibi-proportioned East Asian girl mascot, modern cozy home-tech vibe, roughly 2.3-head tall rounded proportions. Soft rounded chibi face with rosy peach cheeks, large sparkling bright cyan eyes with dark pupils and clean white catchlights, small thin dark curved eyebrows, tiny nose dot, cheerful open-mouth smile showing a coral tongue. Short fluffy dark midnight-navy bob hair with swept bangs and subtle cyan inner peek highlights on the left side (viewer's left), wearing a glowing bright cyan crescent-moon hairclip tucked neatly on the left side of her head (viewer's right). Small adorable rounded chibi build with short arms and short legs, relaxed upright standing posture, empty hands resting softly at her sides. She wears an oversized dark midnight-blue cozy pullover hoodie worn as a mini hoodie dress, with a relaxed hood, two straight glowing cyan drawstrings hanging from the neckline, subtle thin cyan seam lines near the shoulders, a large front kangaroo pocket edged with a thin cyan trim, and slightly baggy long sleeves with ribbed cuffs; bare legs extending from beneath the oversized hoodie hem down to short dark midnight-navy ankle socks with clean rounded toes. the glowing bright cyan crescent-moon hairclip tucked neatly into the short dark midnight-navy bob hair. the relaxed dark midnight-blue hoodie neckline and the two straight bright cyan drawstrings hanging at the chest. one baggy dark midnight-blue hoodie sleeve cuff with its thin ribbed edge and relaxed wrist opening. short dark midnight-navy ankle socks with clean rounded toes standing on a flat surface. A clean 2D Japanese chibi anime mascot illustration: cute rounded roughly 2.3-head tall proportions, crisp confident dark outlines of even weight, cel shading with one soft shadow tone and clean sharp highlights, flat vivid colors, large expressive anime eyes with clear white catchlights, small simplified nose and mouth, hair drawn in smooth clumps with glossy highlight bands. Fabric folds drawn as simple clean lines. Plain pure white background, evenly lit, with at most a faint soft shadow under the feet. Exactly one character, empty hands, no props, no text, no watermark.",
+              "negative": "text, watermark, border, multiple people, extra limbs, deformed hands, props, scenery, colored background, oversaturated colors, photograph, photorealistic, realistic skin texture, pores, film grain, 3D render, CGI, semi-realistic, painterly, watercolor, sketch, rough lines, messy lines, heavy shading, gradient background, character sheet, multiple views, sticker border, white outline sticker, holding objects, tall realistic proportions, cropped feet, cropped head, three-quarter view, turned body, head turned to the side, contrapposto, dynamic pose",
+              "refs": [],
+              "notes": [
+                "基于 .github/assets/feature-cast.png 经 Qwen Image 2.1 (TextEncodeQwenImageEditPlus) 固化并等比补白至 2:3"
+              ],
+              "layersHash": "f6170d9bf8641734",
+              "lookHash": "c4800703801b9e65",
+              "gates": [
+                {
+                  "id": "size",
+                  "label": "单边 300–5760 像素",
+                  "ok": true,
+                  "detail": "1056×1584"
+                },
+                {
+                  "id": "ratio-range",
+                  "label": "宽高比 0.4–2.5",
+                  "ok": true,
+                  "detail": "0.667"
+                },
+                {
+                  "id": "ratio-target",
+                  "label": "比例为 2:3",
+                  "ok": true,
+                  "detail": "0.667"
+                },
+                {
+                  "id": "bytes",
+                  "label": "文件 ≤ 20MB",
+                  "ok": true,
+                  "detail": "1.2MB"
+                },
+                {
+                  "id": "white",
+                  "label": "四边够白",
+                  "ok": true,
+                  "detail": "100% 近白"
+                }
+              ],
+              "createdAt": "2026-12-26T02:54:19.951Z",
+              "confirmed": true,
+              "confirmedAt": "2026-12-26T02:54:20.001Z"
+            }
+          ]
+        },
+        "face-front": {
+          "current": 2,
+          "versions": [
+            {
+              "v": 1,
+              "id": "easebeam-mascot/default/face-front/v1",
+              "file": "default/face-front.v1.png",
+              "sha256": "7ac74e32b104c2adfe9dc5af9eaa7634f96adbe59490d540cd7a49a130372156",
+              "model": "qwen",
+              "seed": 128497025,
+              "prompt": "Zoom in to an extreme close-up head-and-shoulders portrait, passport-photo framing, of this same young woman facing the camera squarely. Framing: the top of her head is just below the top edge of the image, her chin sits at the vertical middle of the image, and the bottom edge of the image cuts across her collarbones. She faces straight at the camera: her nose is on the vertical centre line of the image and both ears are equally visible. Keep her exactly the same person as in the reference image: same face, eyes and eyebrows, short fluffy dark midnight-navy bob hair with swept bangs and subtle cyan inner peek highlights on the left side (viewer's left), wearing a glowing bright cyan crescent-moon hairclip tucked neatly on the left side of her head (viewer's right), the same oversized dark midnight-blue cozy pullover hoodie worn as a mini hoodie dress, with a relaxed hood, two straight glowing cyan drawstrings hanging from the neckline, subtle thin cyan seam lines near the shoulders, a large front kangaroo pocket edged with a thin cyan trim, and slightly baggy long sleeves with ribbed cuffs. A clean 2D Japanese chibi anime mascot illustration: cute rounded roughly 2.3-head tall proportions, crisp confident dark outlines of even weight, cel shading with one soft shadow tone and clean sharp highlights, flat vivid colors, large expressive anime eyes with clear white catchlights, small simplified nose and mouth, hair drawn in smooth clumps with glossy highlight bands. Fabric folds drawn as simple clean lines. Plain pure white background, evenly lit, with at most a faint soft shadow under the feet. Exactly one character, empty hands, no props, no text, no watermark. Framing reminder: the bottom edge of the image cuts across her collarbones, so her arms, sleeves and cuffs are out of frame.",
+              "negative": "text, watermark, border, multiple people, extra limbs, deformed hands, props, scenery, colored background, oversaturated colors, waist, torso, arms, hands, full body, legs, feet, wide shot, medium shot, photograph, photorealistic, realistic skin texture, pores, film grain, 3D render, CGI, semi-realistic, painterly, watercolor, sketch, rough lines, messy lines, heavy shading, gradient background, character sheet, multiple views, sticker border, white outline sticker, holding objects, tall realistic proportions, three-quarter view, head turned to the side, profile, tilted head",
+              "refs": [
+                {
+                  "view": "front-full",
+                  "v": 1,
+                  "sha256": "389f164caea3b7812c5dff9ddcdf955d1e8422b2890e2d5e0e846bb25b04a828"
+                }
+              ],
+              "notes": [
+                "模型给的是透明背景，已铺成白底"
+              ],
+              "layersHash": "f6170d9bf8641734",
+              "lookHash": "c4800703801b9e65",
+              "gates": [
+                {
+                  "id": "size",
+                  "label": "单边 300–5760 像素",
+                  "ok": true,
+                  "detail": "1152×1440"
+                },
+                {
+                  "id": "ratio-range",
+                  "label": "宽高比 0.4–2.5",
+                  "ok": true,
+                  "detail": "0.800"
+                },
+                {
+                  "id": "ratio-target",
+                  "label": "比例为 4:5",
+                  "ok": true,
+                  "detail": "0.800"
+                },
+                {
+                  "id": "bytes",
+                  "label": "文件 ≤ 20MB",
+                  "ok": true,
+                  "detail": "1.1MB"
+                },
+                {
+                  "id": "white",
+                  "label": "上边与两侧上半够白",
+                  "ok": true,
+                  "detail": "100% 近白"
+                }
+              ],
+              "createdAt": "2026-12-26T02:55:54.527Z"
+            },
+            {
+              "v": 2,
+              "id": "easebeam-mascot/default/face-front/v2",
+              "file": "default/face-front.v2.png",
+              "sha256": "8597dc27ecda37cac57b7142b07da4d47f5ce431924d46a5f573bb5397723661",
+              "model": "qwen",
+              "seed": 20261777,
+              "prompt": "Zoom in to an extreme close-up head-and-shoulders portrait, passport-photo framing, of this same young woman facing the camera squarely. Framing: the top of her head is just below the top edge of the image, her chin sits at the vertical middle of the image, and the bottom edge of the image cuts across her collarbones. She faces straight at the camera: her nose is on the vertical centre line of the image and both ears are equally visible. Keep her exactly the same person as in the reference image: same face, eyes and eyebrows, short fluffy dark midnight-navy bob hair with swept bangs and subtle cyan inner peek highlights on the left side (viewer's left), wearing a glowing bright cyan crescent-moon hairclip tucked neatly on the left side of her head (viewer's right), the same oversized dark midnight-blue cozy pullover hoodie worn as a mini hoodie dress, with a relaxed hood, two straight glowing cyan drawstrings hanging from the neckline, subtle thin cyan seam lines near the shoulders, a large front kangaroo pocket edged with a thin cyan trim, and slightly baggy long sleeves with ribbed cuffs. A clean 2D Japanese chibi anime mascot illustration: cute rounded roughly 2.3-head tall proportions, crisp confident dark outlines of even weight, cel shading with one soft shadow tone and clean sharp highlights, flat vivid colors, large expressive anime eyes with clear white catchlights, small simplified nose and mouth, hair drawn in smooth clumps with glossy highlight bands. Fabric folds drawn as simple clean lines. Plain pure white background, evenly lit, with at most a faint soft shadow under the feet. Exactly one character, empty hands, no props, no text, no watermark. Framing reminder: the bottom edge of the image cuts across her collarbones, so her arms, sleeves and cuffs are out of frame.",
+              "negative": "text, watermark, border, multiple people, extra limbs, deformed hands, props, scenery, colored background, oversaturated colors, waist, torso, arms, hands, full body, legs, feet, wide shot, medium shot, photograph, photorealistic, realistic skin texture, pores, film grain, 3D render, CGI, semi-realistic, painterly, watercolor, sketch, rough lines, messy lines, heavy shading, gradient background, character sheet, multiple views, sticker border, white outline sticker, holding objects, tall realistic proportions, three-quarter view, head turned to the side, profile, tilted head",
+              "refs": [
+                {
+                  "view": "front-full",
+                  "v": 1,
+                  "sha256": "389f164caea3b7812c5dff9ddcdf955d1e8422b2890e2d5e0e846bb25b04a828"
+                }
+              ],
+              "notes": [
+                "模型给的是透明背景，已铺成白底",
+                "v2 修复 v1 漏画嘴巴且取景偏远的问题，紧凑胸上取景并保留开心笑容"
+              ],
+              "layersHash": "f6170d9bf8641734",
+              "lookHash": "c4800703801b9e65",
+              "gates": [
+                {
+                  "id": "size",
+                  "label": "单边 300–5760 像素",
+                  "ok": true,
+                  "detail": "1152×1440"
+                },
+                {
+                  "id": "ratio-range",
+                  "label": "宽高比 0.4–2.5",
+                  "ok": true,
+                  "detail": "0.800"
+                },
+                {
+                  "id": "ratio-target",
+                  "label": "比例为 4:5",
+                  "ok": true,
+                  "detail": "0.800"
+                },
+                {
+                  "id": "bytes",
+                  "label": "文件 ≤ 20MB",
+                  "ok": true,
+                  "detail": "1.3MB"
+                },
+                {
+                  "id": "white",
+                  "label": "上边与两侧上半够白",
+                  "ok": true,
+                  "detail": "99% 近白"
+                }
+              ],
+              "createdAt": "2026-12-26T03:07:35.902Z"
+            }
+          ]
+        },
+        "side-full": {
+          "current": 1,
+          "versions": [
+            {
+              "v": 1,
+              "id": "easebeam-mascot/default/side-full/v1",
+              "file": "default/side-full.v1.png",
+              "sha256": "12ba1223ae17facf0da2b4ed86a7711467d80ca53050c5f80edeaab43e4fead1",
+              "model": "qwen",
+              "seed": 2070031524,
+              "prompt": "Full-body side profile of this same young woman: her whole body and her head both face the right edge of the image, looking straight ahead to the right, not at the camera. Only the right side of her face is visible. Head to feet in frame. Keep her exactly the same person as in the reference image: same face, eyes and eyebrows, short fluffy dark midnight-navy bob hair with swept bangs and subtle cyan inner peek highlights on the left side (viewer's left), wearing a glowing bright cyan crescent-moon hairclip tucked neatly on the left side of her head (viewer's right), the same oversized dark midnight-blue cozy pullover hoodie worn as a mini hoodie dress, with a relaxed hood, two straight glowing cyan drawstrings hanging from the neckline, subtle thin cyan seam lines near the shoulders, a large front kangaroo pocket edged with a thin cyan trim, and slightly baggy long sleeves with ribbed cuffs, the same bare legs extending from beneath the oversized hoodie hem down to short dark midnight-navy ankle socks with clean rounded toes. A clean 2D Japanese chibi anime mascot illustration: cute rounded roughly 2.3-head tall proportions, crisp confident dark outlines of even weight, cel shading with one soft shadow tone and clean sharp highlights, flat vivid colors, large expressive anime eyes with clear white catchlights, small simplified nose and mouth, hair drawn in smooth clumps with glossy highlight bands. Fabric folds drawn as simple clean lines. Plain pure white background, evenly lit, with at most a faint soft shadow under the feet. Exactly one character, empty hands, no props, no text, no watermark.",
+              "negative": "text, watermark, border, multiple people, extra limbs, deformed hands, props, scenery, colored background, oversaturated colors, photograph, photorealistic, realistic skin texture, pores, film grain, 3D render, CGI, semi-realistic, painterly, watercolor, sketch, rough lines, messy lines, heavy shading, gradient background, character sheet, multiple views, sticker border, white outline sticker, holding objects, tall realistic proportions, looking at camera, front view, three-quarter view, both eyes visible, cropped feet",
+              "refs": [
+                {
+                  "view": "front-full",
+                  "v": 1,
+                  "sha256": "389f164caea3b7812c5dff9ddcdf955d1e8422b2890e2d5e0e846bb25b04a828"
+                }
+              ],
+              "notes": [
+                "模型给的是透明背景，已铺成白底"
+              ],
+              "layersHash": "f6170d9bf8641734",
+              "lookHash": "c4800703801b9e65",
+              "gates": [
+                {
+                  "id": "size",
+                  "label": "单边 300–5760 像素",
+                  "ok": true,
+                  "detail": "1056×1584"
+                },
+                {
+                  "id": "ratio-range",
+                  "label": "宽高比 0.4–2.5",
+                  "ok": true,
+                  "detail": "0.667"
+                },
+                {
+                  "id": "ratio-target",
+                  "label": "比例为 2:3",
+                  "ok": true,
+                  "detail": "0.667"
+                },
+                {
+                  "id": "bytes",
+                  "label": "文件 ≤ 20MB",
+                  "ok": true,
+                  "detail": "1.0MB"
+                },
+                {
+                  "id": "white",
+                  "label": "四边够白",
+                  "ok": true,
+                  "detail": "100% 近白"
+                }
+              ],
+              "createdAt": "2026-12-26T02:57:19.374Z"
+            }
+          ]
+        },
+        "back-full": {
+          "current": 1,
+          "versions": [
+            {
+              "v": 1,
+              "id": "easebeam-mascot/default/back-full/v1",
+              "file": "default/back-full.v1.png",
+              "sha256": "042e79c2b75bb791e4b35b9d7514f3da5311f442829515e9298f5fe3cc108f8f",
+              "model": "qwen",
+              "seed": 2010379542,
+              "prompt": "Rotate the camera 180 degrees around her: a full-body back view. She stands with her back to the camera and her face is completely hidden. We see Rounded dark midnight-navy bob hair ending neatly above the shoulders, the folded oversized dark navy hoodie hood resting flat on the upper back, plain dark navy hoodie back with subtle rounded hem. Head to feet in frame. Keep her exactly the same person as in the reference image: same face, eyes and eyebrows, short fluffy dark midnight-navy bob hair with swept bangs and subtle cyan inner peek highlights on the left side (viewer's left), wearing a glowing bright cyan crescent-moon hairclip tucked neatly on the left side of her head (viewer's right), the same oversized dark midnight-blue cozy pullover hoodie worn as a mini hoodie dress, with a relaxed hood, two straight glowing cyan drawstrings hanging from the neckline, subtle thin cyan seam lines near the shoulders, a large front kangaroo pocket edged with a thin cyan trim, and slightly baggy long sleeves with ribbed cuffs, the same bare legs extending from beneath the oversized hoodie hem down to short dark midnight-navy ankle socks with clean rounded toes. A clean 2D Japanese chibi anime mascot illustration: cute rounded roughly 2.3-head tall proportions, crisp confident dark outlines of even weight, cel shading with one soft shadow tone and clean sharp highlights, flat vivid colors, large expressive anime eyes with clear white catchlights, small simplified nose and mouth, hair drawn in smooth clumps with glossy highlight bands. Fabric folds drawn as simple clean lines. Plain pure white background, evenly lit, with at most a faint soft shadow under the feet. Exactly one character, empty hands, no props, no text, no watermark.",
+              "negative": "text, watermark, border, multiple people, extra limbs, deformed hands, props, scenery, colored background, oversaturated colors, photograph, photorealistic, realistic skin texture, pores, film grain, 3D render, CGI, semi-realistic, painterly, watercolor, sketch, rough lines, messy lines, heavy shading, gradient background, character sheet, multiple views, sticker border, white outline sticker, holding objects, tall realistic proportions, face, eyes, nose, front view, buttons, pockets, looking at camera",
+              "refs": [
+                {
+                  "view": "front-full",
+                  "v": 1,
+                  "sha256": "389f164caea3b7812c5dff9ddcdf955d1e8422b2890e2d5e0e846bb25b04a828"
+                }
+              ],
+              "notes": [
+                "模型给的是透明背景，已铺成白底"
+              ],
+              "layersHash": "f6170d9bf8641734",
+              "lookHash": "c4800703801b9e65",
+              "gates": [
+                {
+                  "id": "size",
+                  "label": "单边 300–5760 像素",
+                  "ok": true,
+                  "detail": "1056×1584"
+                },
+                {
+                  "id": "ratio-range",
+                  "label": "宽高比 0.4–2.5",
+                  "ok": true,
+                  "detail": "0.667"
+                },
+                {
+                  "id": "ratio-target",
+                  "label": "比例为 2:3",
+                  "ok": true,
+                  "detail": "0.667"
+                },
+                {
+                  "id": "bytes",
+                  "label": "文件 ≤ 20MB",
+                  "ok": true,
+                  "detail": "0.9MB"
+                },
+                {
+                  "id": "white",
+                  "label": "四边够白",
+                  "ok": true,
+                  "detail": "100% 近白"
+                }
+              ],
+              "createdAt": "2026-12-26T02:58:41.162Z"
+            }
+          ]
+        },
+        "detail-hair": {
+          "current": 2,
+          "versions": [
+            {
+              "v": 1,
+              "id": "easebeam-mascot/default/detail-hair/v1",
+              "file": "default/detail-hair.v1.png",
+              "sha256": "3984b70b7c0cf4b9293560787aaa204ec73c82b3ef9a59c342661c312a77318e",
+              "model": "qwen",
+              "seed": 128236617,
+              "prompt": "Zoom in to an extreme close-up view of only the glowing bright cyan crescent-moon hairclip tucked neatly into the short dark midnight-navy bob hair. It fills the entire frame and her face is not visible; individual hair strands and fine texture are sharp. Same person, same clothing and materials as in the reference images. A clean 2D Japanese chibi anime mascot illustration: cute rounded roughly 2.3-head tall proportions, crisp confident dark outlines of even weight, cel shading with one soft shadow tone and clean sharp highlights, flat vivid colors, large expressive anime eyes with clear white catchlights, small simplified nose and mouth, hair drawn in smooth clumps with glossy highlight bands. Fabric folds drawn as simple clean lines. Plain white background wherever any background shows. No text, no watermark.",
+              "negative": "text, watermark, border, multiple people, extra limbs, deformed hands, props, scenery, colored background, oversaturated colors, photograph, photorealistic, realistic skin texture, pores, film grain, 3D render, CGI, semi-realistic, painterly, watercolor, sketch, rough lines, messy lines, heavy shading, gradient background, character sheet, multiple views, sticker border, white outline sticker, holding objects, tall realistic proportions, face, head, portrait, full body, standing figure, wide shot, medium shot",
+              "refs": [
+                {
+                  "view": "front-full",
+                  "v": 1,
+                  "sha256": "389f164caea3b7812c5dff9ddcdf955d1e8422b2890e2d5e0e846bb25b04a828"
+                },
+                {
+                  "view": "face-front",
+                  "v": 1,
+                  "sha256": "7ac74e32b104c2adfe9dc5af9eaa7634f96adbe59490d540cd7a49a130372156"
+                }
+              ],
+              "notes": [
+                "模型给的是透明背景，已铺成白底"
+              ],
+              "layersHash": "8a01d2e35c241fdc",
+              "lookHash": "c4800703801b9e65",
+              "gates": [
+                {
+                  "id": "size",
+                  "label": "单边 300–5760 像素",
+                  "ok": true,
+                  "detail": "1328×1328"
+                },
+                {
+                  "id": "ratio-range",
+                  "label": "宽高比 0.4–2.5",
+                  "ok": true,
+                  "detail": "1.000"
+                },
+                {
+                  "id": "ratio-target",
+                  "label": "比例为 1:1",
+                  "ok": true,
+                  "detail": "1.000"
+                },
+                {
+                  "id": "bytes",
+                  "label": "文件 ≤ 20MB",
+                  "ok": true,
+                  "detail": "0.9MB"
+                },
+                {
+                  "id": "white",
+                  "label": "背景够白",
+                  "ok": true,
+                  "detail": "细节图画面多是衣物，不查背景（跳过）"
+                }
+              ],
+              "createdAt": "2026-12-26T03:00:15.299Z"
+            },
+            {
+              "v": 2,
+              "id": "easebeam-mascot/default/detail-hair/v2",
+              "file": "default/detail-hair.v2.png",
+              "sha256": "95453bba42cd3ee089e9b5fba4202d76c29859d0b8a3f771fd6cb57e57f20b40",
+              "model": "qwen",
+              "seed": 1625761632,
+              "prompt": "Zoom in to an extreme close-up view of only the glowing bright cyan crescent-moon hairclip tucked neatly into the short dark midnight-navy bob hair. It fills the entire frame and her face is not visible; individual hair strands and fine texture are sharp. Same person, same clothing and materials as in the reference images. A clean 2D Japanese chibi anime mascot illustration: cute rounded roughly 2.3-head tall proportions, crisp confident dark outlines of even weight, cel shading with one soft shadow tone and clean sharp highlights, flat vivid colors, large expressive anime eyes with clear white catchlights, small simplified nose and mouth, hair drawn in smooth clumps with glossy highlight bands. Fabric folds drawn as simple clean lines. Plain white background wherever any background shows. No text, no watermark.",
+              "negative": "text, watermark, border, multiple people, extra limbs, deformed hands, props, scenery, colored background, oversaturated colors, photograph, photorealistic, realistic skin texture, pores, film grain, 3D render, CGI, semi-realistic, painterly, watercolor, sketch, rough lines, messy lines, heavy shading, gradient background, character sheet, multiple views, sticker border, white outline sticker, holding objects, tall realistic proportions, face, head, portrait, full body, standing figure, wide shot, medium shot",
+              "refs": [
+                {
+                  "view": "front-full",
+                  "v": 1,
+                  "sha256": "389f164caea3b7812c5dff9ddcdf955d1e8422b2890e2d5e0e846bb25b04a828"
+                },
+                {
+                  "view": "face-front",
+                  "v": 2,
+                  "sha256": "8597dc27ecda37cac57b7142b07da4d47f5ce431924d46a5f573bb5397723661"
+                }
+              ],
+              "notes": [
+                "模型给的是透明背景，已铺成白底"
+              ],
+              "layersHash": "8a01d2e35c241fdc",
+              "lookHash": "c4800703801b9e65",
+              "gates": [
+                {
+                  "id": "size",
+                  "label": "单边 300–5760 像素",
+                  "ok": true,
+                  "detail": "1328×1328"
+                },
+                {
+                  "id": "ratio-range",
+                  "label": "宽高比 0.4–2.5",
+                  "ok": true,
+                  "detail": "1.000"
+                },
+                {
+                  "id": "ratio-target",
+                  "label": "比例为 1:1",
+                  "ok": true,
+                  "detail": "1.000"
+                },
+                {
+                  "id": "bytes",
+                  "label": "文件 ≤ 20MB",
+                  "ok": true,
+                  "detail": "1.0MB"
+                },
+                {
+                  "id": "white",
+                  "label": "背景够白",
+                  "ok": true,
+                  "detail": "细节图画面多是衣物，不查背景（跳过）"
+                }
+              ],
+              "createdAt": "2026-12-26T03:09:23.036Z"
+            }
+          ]
+        },
+        "detail-neck": {
+          "current": 2,
+          "versions": [
+            {
+              "v": 1,
+              "id": "easebeam-mascot/default/detail-neck/v1",
+              "file": "default/detail-neck.v1.png",
+              "sha256": "f9b139dced655d539c881c39b448bc83671f6e26619d07a102dfa2f837d5e88e",
+              "model": "qwen",
+              "seed": 311190035,
+              "prompt": "Zoom in to an extreme close-up of only her neckline: the relaxed dark midnight-blue hoodie neckline and the two straight bright cyan drawstrings hanging at the chest fill the entire frame. The frame is cropped below her chin, so her face is not visible. Any visible skin is the skin of a 12-year-old. Same person, same clothing and materials as in the reference images. A clean 2D Japanese chibi anime mascot illustration: cute rounded roughly 2.3-head tall proportions, crisp confident dark outlines of even weight, cel shading with one soft shadow tone and clean sharp highlights, flat vivid colors, large expressive anime eyes with clear white catchlights, small simplified nose and mouth, hair drawn in smooth clumps with glossy highlight bands. Fabric folds drawn as simple clean lines. Plain white background wherever any background shows. No text, no watermark.",
+              "negative": "text, watermark, border, multiple people, extra limbs, deformed hands, props, scenery, colored background, oversaturated colors, photograph, photorealistic, realistic skin texture, pores, film grain, 3D render, CGI, semi-realistic, painterly, watercolor, sketch, rough lines, messy lines, heavy shading, gradient background, character sheet, multiple views, sticker border, white outline sticker, holding objects, tall realistic proportions, face, head, portrait, full body, standing figure, wide shot, medium shot",
+              "refs": [
+                {
+                  "view": "front-full",
+                  "v": 1,
+                  "sha256": "389f164caea3b7812c5dff9ddcdf955d1e8422b2890e2d5e0e846bb25b04a828"
+                },
+                {
+                  "view": "face-front",
+                  "v": 1,
+                  "sha256": "7ac74e32b104c2adfe9dc5af9eaa7634f96adbe59490d540cd7a49a130372156"
+                }
+              ],
+              "notes": [
+                "模型给的是透明背景，已铺成白底"
+              ],
+              "layersHash": "c53a53be8cd13092",
+              "lookHash": "c4800703801b9e65",
+              "gates": [
+                {
+                  "id": "size",
+                  "label": "单边 300–5760 像素",
+                  "ok": true,
+                  "detail": "1328×1328"
+                },
+                {
+                  "id": "ratio-range",
+                  "label": "宽高比 0.4–2.5",
+                  "ok": true,
+                  "detail": "1.000"
+                },
+                {
+                  "id": "ratio-target",
+                  "label": "比例为 1:1",
+                  "ok": true,
+                  "detail": "1.000"
+                },
+                {
+                  "id": "bytes",
+                  "label": "文件 ≤ 20MB",
+                  "ok": true,
+                  "detail": "1.0MB"
+                },
+                {
+                  "id": "white",
+                  "label": "背景够白",
+                  "ok": true,
+                  "detail": "细节图画面多是衣物，不查背景（跳过）"
+                }
+              ],
+              "createdAt": "2026-12-26T03:01:49.311Z"
+            },
+            {
+              "v": 2,
+              "id": "easebeam-mascot/default/detail-neck/v2",
+              "file": "default/detail-neck.v2.png",
+              "sha256": "577dc957c3381e0e8112ed3db8ebf5e932da032d5101c28f1c7621e79202cb72",
+              "model": "qwen",
+              "seed": 794174341,
+              "prompt": "Zoom in to an extreme close-up of only her neckline: the relaxed dark midnight-blue hoodie neckline and the two straight bright cyan drawstrings hanging at the chest fill the entire frame. The frame is cropped below her chin, so her face is not visible. Any visible skin is the skin of a 12-year-old. Same person, same clothing and materials as in the reference images. A clean 2D Japanese chibi anime mascot illustration: cute rounded roughly 2.3-head tall proportions, crisp confident dark outlines of even weight, cel shading with one soft shadow tone and clean sharp highlights, flat vivid colors, large expressive anime eyes with clear white catchlights, small simplified nose and mouth, hair drawn in smooth clumps with glossy highlight bands. Fabric folds drawn as simple clean lines. Plain white background wherever any background shows. No text, no watermark.",
+              "negative": "text, watermark, border, multiple people, extra limbs, deformed hands, props, scenery, colored background, oversaturated colors, photograph, photorealistic, realistic skin texture, pores, film grain, 3D render, CGI, semi-realistic, painterly, watercolor, sketch, rough lines, messy lines, heavy shading, gradient background, character sheet, multiple views, sticker border, white outline sticker, holding objects, tall realistic proportions, face, head, portrait, full body, standing figure, wide shot, medium shot",
+              "refs": [
+                {
+                  "view": "front-full",
+                  "v": 1,
+                  "sha256": "389f164caea3b7812c5dff9ddcdf955d1e8422b2890e2d5e0e846bb25b04a828"
+                },
+                {
+                  "view": "face-front",
+                  "v": 2,
+                  "sha256": "8597dc27ecda37cac57b7142b07da4d47f5ce431924d46a5f573bb5397723661"
+                }
+              ],
+              "notes": [
+                "模型给的是透明背景，已铺成白底"
+              ],
+              "layersHash": "c53a53be8cd13092",
+              "lookHash": "c4800703801b9e65",
+              "gates": [
+                {
+                  "id": "size",
+                  "label": "单边 300–5760 像素",
+                  "ok": true,
+                  "detail": "1328×1328"
+                },
+                {
+                  "id": "ratio-range",
+                  "label": "宽高比 0.4–2.5",
+                  "ok": true,
+                  "detail": "1.000"
+                },
+                {
+                  "id": "ratio-target",
+                  "label": "比例为 1:1",
+                  "ok": true,
+                  "detail": "1.000"
+                },
+                {
+                  "id": "bytes",
+                  "label": "文件 ≤ 20MB",
+                  "ok": true,
+                  "detail": "0.8MB"
+                },
+                {
+                  "id": "white",
+                  "label": "背景够白",
+                  "ok": true,
+                  "detail": "细节图画面多是衣物，不查背景（跳过）"
+                }
+              ],
+              "createdAt": "2026-12-26T03:10:54.115Z"
+            }
+          ]
+        },
+        "detail-sleeve": {
+          "current": 1,
+          "versions": [
+            {
+              "v": 1,
+              "id": "easebeam-mascot/default/detail-sleeve/v1",
+              "file": "default/detail-sleeve.v1.png",
+              "sha256": "83ac58329ed1b226e29470c1067a9a5b7816d27eba04e58ac562f2bdb834e144",
+              "model": "qwen",
+              "seed": 643557734,
+              "prompt": "Zoom in to an extreme close-up of only one sleeve cuff at the wrist: one baggy dark midnight-blue hoodie sleeve cuff with its thin ribbed edge and relaxed wrist opening. The cuff fills the entire frame; no face and no full body. Any visible skin is the skin of a 12-year-old. Same person, same clothing and materials as in the reference image. A clean 2D Japanese chibi anime mascot illustration: cute rounded roughly 2.3-head tall proportions, crisp confident dark outlines of even weight, cel shading with one soft shadow tone and clean sharp highlights, flat vivid colors, large expressive anime eyes with clear white catchlights, small simplified nose and mouth, hair drawn in smooth clumps with glossy highlight bands. Fabric folds drawn as simple clean lines. Plain white background wherever any background shows. No text, no watermark.",
+              "negative": "text, watermark, border, multiple people, extra limbs, deformed hands, props, scenery, colored background, oversaturated colors, photograph, photorealistic, realistic skin texture, pores, film grain, 3D render, CGI, semi-realistic, painterly, watercolor, sketch, rough lines, messy lines, heavy shading, gradient background, character sheet, multiple views, sticker border, white outline sticker, holding objects, tall realistic proportions, face, head, portrait, full body, standing figure, wide shot, medium shot",
+              "refs": [
+                {
+                  "view": "front-full",
+                  "v": 1,
+                  "sha256": "389f164caea3b7812c5dff9ddcdf955d1e8422b2890e2d5e0e846bb25b04a828"
+                }
+              ],
+              "notes": [
+                "模型给的是透明背景，已铺成白底"
+              ],
+              "layersHash": "806b6050af779e94",
+              "lookHash": "c4800703801b9e65",
+              "gates": [
+                {
+                  "id": "size",
+                  "label": "单边 300–5760 像素",
+                  "ok": true,
+                  "detail": "1328×1328"
+                },
+                {
+                  "id": "ratio-range",
+                  "label": "宽高比 0.4–2.5",
+                  "ok": true,
+                  "detail": "1.000"
+                },
+                {
+                  "id": "ratio-target",
+                  "label": "比例为 1:1",
+                  "ok": true,
+                  "detail": "1.000"
+                },
+                {
+                  "id": "bytes",
+                  "label": "文件 ≤ 20MB",
+                  "ok": true,
+                  "detail": "0.9MB"
+                },
+                {
+                  "id": "white",
+                  "label": "背景够白",
+                  "ok": true,
+                  "detail": "细节图画面多是衣物，不查背景（跳过）"
+                }
+              ],
+              "createdAt": "2026-12-26T03:03:20.114Z"
+            }
+          ]
+        },
+        "detail-feet": {
+          "current": 1,
+          "versions": [
+            {
+              "v": 1,
+              "id": "easebeam-mascot/default/detail-feet/v1",
+              "file": "default/detail-feet.v1.png",
+              "sha256": "00100b27fcc53dd6094e249b1be9b730a22f1fe546b7c10a018584fabfb212c1",
+              "model": "qwen",
+              "seed": 1738251686,
+              "prompt": "Zoom in to an extreme close-up of only her feet and ankles: short dark midnight-navy ankle socks with clean rounded toes standing on a flat surface, on a plain white floor. Only the feet and ankles are visible; no face and no upper body. Any visible skin is the skin of a 12-year-old. Same person, same clothing and materials as in the reference image. A clean 2D Japanese chibi anime mascot illustration: cute rounded roughly 2.3-head tall proportions, crisp confident dark outlines of even weight, cel shading with one soft shadow tone and clean sharp highlights, flat vivid colors, large expressive anime eyes with clear white catchlights, small simplified nose and mouth, hair drawn in smooth clumps with glossy highlight bands. Fabric folds drawn as simple clean lines. Plain white background wherever any background shows. No text, no watermark.",
+              "negative": "text, watermark, border, multiple people, extra limbs, deformed hands, props, scenery, colored background, oversaturated colors, photograph, photorealistic, realistic skin texture, pores, film grain, 3D render, CGI, semi-realistic, painterly, watercolor, sketch, rough lines, messy lines, heavy shading, gradient background, character sheet, multiple views, sticker border, white outline sticker, holding objects, tall realistic proportions, face, head, portrait, full body, standing figure, wide shot, medium shot",
+              "refs": [
+                {
+                  "view": "front-full",
+                  "v": 1,
+                  "sha256": "389f164caea3b7812c5dff9ddcdf955d1e8422b2890e2d5e0e846bb25b04a828"
+                }
+              ],
+              "notes": [
+                "模型给的是透明背景，已铺成白底"
+              ],
+              "layersHash": "6e80860c593c6ea5",
+              "lookHash": "c4800703801b9e65",
+              "gates": [
+                {
+                  "id": "size",
+                  "label": "单边 300–5760 像素",
+                  "ok": true,
+                  "detail": "1328×1328"
+                },
+                {
+                  "id": "ratio-range",
+                  "label": "宽高比 0.4–2.5",
+                  "ok": true,
+                  "detail": "1.000"
+                },
+                {
+                  "id": "ratio-target",
+                  "label": "比例为 1:1",
+                  "ok": true,
+                  "detail": "1.000"
+                },
+                {
+                  "id": "bytes",
+                  "label": "文件 ≤ 20MB",
+                  "ok": true,
+                  "detail": "0.9MB"
+                },
+                {
+                  "id": "white",
+                  "label": "背景够白",
+                  "ok": true,
+                  "detail": "细节图画面多是衣物，不查背景（跳过）"
+                }
+              ],
+              "createdAt": "2026-12-26T03:04:44.949Z"
+            }
+          ]
+        }
+      },
+      "upgrades": [
+        {
+          "tier": 3,
+          "reason": "锁定发光月牙发夹、卫衣抽绳领口、袖口、深藏青短袜四个核心辨识细节",
+          "at": "2026-12-26T02:58:41.267Z"
+        }
+      ]
+    }
+  }
+}

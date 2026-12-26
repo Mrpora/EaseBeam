@@ -1,0 +1,14 @@
+--- a/lib/raop.c
++++ b/lib/raop.c
+@@ -233,6 +233,11 @@
+                    num_fields, (int) max_field_len, (int) max_value_len);
+         *response = http_response_create();
+         http_response_init(*response, protocol, 431, "Request Header Fields Too Large");
++        /* EaseBeam patch 0003 (A6): finish the response before returning. The
++         * unfixed response object reaches http_response_get_data() in httpd
++         * whose assert(response->complete) aborts the process — i.e. an
++         * oversized-header request is itself a remote DoS in 1.73.6. */
++        http_response_finish(*response, NULL, 0);
+         return;
+     }
+ 

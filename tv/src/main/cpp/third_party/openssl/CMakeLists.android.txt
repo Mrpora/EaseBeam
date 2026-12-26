@@ -1,0 +1,81 @@
+# M6 T-A3 OpenSSL 3.4.4 源码构建适配层（openssl-cmake 模式，jqssun 同款思路）
+# 用法：宿主 CMakeLists 里 include(本文件)——targets crypto/ssl 落入宿主作用域后链接。
+# 红线（plan T-A3）：静态库（禁动态，G2）；vendored 源码零改动（消费式编译）；
+#   不硬编码宿主机路径（全部相对本文件锚定）；平台生成头见 CMake.android/README.md。
+# Configure 参数锚定（与 README 生成命令一字对齐）：no-shared no-tests no-apps no-docs no-asm。
+if(NOT DEFINED OPENSSL_ANDROID_API)
+    set(OPENSSL_ANDROID_API 21)  # minSdk=21 锚（app/build.gradle.kts；NDK 27 支持下限恰为 21，M1 铁律）
+endif()
+# AGP 工具链按 minSdk 注入实际旗标（--target=...android<N> + -D__ANDROID_API__=<N>），
+# 此处仅做一致性核对防漂移（本变量不另注入 -D，避免与工具链旗标重定义冲突）
+if(DEFINED CMAKE_SYSTEM_VERSION AND NOT CMAKE_SYSTEM_VERSION EQUAL OPENSSL_ANDROID_API)
+    message(WARNING "M6-A3: OPENSSL_ANDROID_API=${OPENSSL_ANDROID_API} 与工具链 CMAKE_SYSTEM_VERSION=${CMAKE_SYSTEM_VERSION} 不一致（spec M1：API 锚须随 minSdk=21）")
+endif()
+
+set(OPENSSL_ROOT "${CMAKE_CURRENT_LIST_DIR}")
+set(OPENSSL_GEN_ROOT "${OPENSSL_ROOT}/CMake.android")
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+    set(OPENSSL_GEN_INC "${OPENSSL_GEN_ROOT}/include-64")
+else()
+    set(OPENSSL_GEN_INC "${OPENSSL_GEN_ROOT}/include-32")
+endif()
+
+file(GLOB_RECURSE OPENSSL_CRYPTO_SRC
+    "${OPENSSL_ROOT}/crypto/*.c"
+    "${OPENSSL_ROOT}/providers/*.c")
+list(FILTER OPENSSL_CRYPTO_SRC EXCLUDE REGEX
+    "/(test|tests|fuzz)/|_test\\.c$|/LPdir_.*\\.c$|/threads_win\\.c$|/dso_win32\\.c$|/dso_vms\\.c$|/dso_osv\\.c$|/asm/|chacha_riscv\\.c$|_s390x|s390xcap\\.c$|loongarchcap\\.c$|ecp_(nistp|nistz256|sm2p256)|/providers/fips/|securitycheck_fips\\.c$|md2_prov\\.c$|cipher_rc5(_hw)?\\.c$|/(md2|rc5)/|rand_v(xworks|ms)\\.c$|legacy_(md2|rc5)\\.c$|poly1305_ieee754\\.c$|poly1305_base2_(44|64)\\.c$|blake2_mac_impl\\.c$|winstore_store\\.c$|rsa_acvp_test_params\\.c$|ktls_meth\\.c$|aes_x86core\\.c$")
+# T-D2 修复（A-3 潜伏缺陷）：aes_x86core.c 与 aes_core.c 定义同一组强符号
+# （AES_encrypt/AES_decrypt/AES_set_[en|de]crypt_key）——上游 build.info 的 $AESASM
+# 从不编入 aes_x86core.c（实验性 playground 参考实现，仅特定旧配置使用），glob
+# 全量误编使 libcrypto.a 双实现并存，最终链接取哪个实现由归档成员序决定（不可控、
+# 且 x86 32-bit 实测取错→AES-CTR 输出垃圾，D-2 pair-verify 自测定向量取证）。
+# 修复=按上游语义排除（唯一实现源=aes_core.c）。
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+    # curve448 官方按位宽二选一（ec/curve448/build.info：64=arch_64/f_impl64.c，32=arch_32/f_impl32.c）
+    list(FILTER OPENSSL_CRYPTO_SRC EXCLUDE REGEX "/f_impl32\\.c$")
+else()
+    list(FILTER OPENSSL_CRYPTO_SRC EXCLUDE REGEX "/f_impl64\\.c$")
+endif()
+if(NOT ANDROID_ABI MATCHES "armeabi|arm64")
+    # armcap.c 为 ARM 专有（官方 build.info 按 arm 目标条件编入），非 ARM ABI 排除
+    list(FILTER OPENSSL_CRYPTO_SRC EXCLUDE REGEX "/armcap\\.c$")
+endif()
+
+file(GLOB_RECURSE OPENSSL_SSL_SRC "${OPENSSL_ROOT}/ssl/*.c")
+list(FILTER OPENSSL_SSL_SRC EXCLUDE REGEX "/(test|tests|fuzz)/|_test\\.c$|ktls_meth\\.c$")
+
+add_library(crypto STATIC ${OPENSSL_CRYPTO_SRC}
+    "${OPENSSL_GEN_ROOT}/gen/params_idx.c"
+    "${OPENSSL_GEN_ROOT}/gen/der_digests_gen.c"
+    "${OPENSSL_GEN_ROOT}/gen/der_dsa_gen.c"
+    "${OPENSSL_GEN_ROOT}/gen/der_ec_gen.c"
+    "${OPENSSL_GEN_ROOT}/gen/der_ecx_gen.c"
+    "${OPENSSL_GEN_ROOT}/gen/der_rsa_gen.c"
+    "${OPENSSL_GEN_ROOT}/gen/der_sm2_gen.c"
+    "${OPENSSL_GEN_ROOT}/gen/der_wrap_gen.c"
+    "${OPENSSL_ROOT}/engines/e_padlock.c")
+set_target_properties(crypto PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(crypto
+    PUBLIC "${OPENSSL_GEN_INC}" "${OPENSSL_ROOT}/include"
+    PRIVATE
+        "${OPENSSL_ROOT}"
+        "${OPENSSL_GEN_ROOT}/gen"
+        "${OPENSSL_ROOT}/providers/common/include"
+        "${OPENSSL_ROOT}/providers/fips/include"
+        "${OPENSSL_ROOT}/providers/implementations/include")
+    # 注：3.4.4 无 crypto/blake2 目录（I-1 勘误，prov/blake2.h 在 implementations/include/prov/）；
+    # crypto/comp 的 comp_local.h 为同目录相对包含，无需 -I。
+target_compile_definitions(crypto PRIVATE
+    OPENSSL_BUILDING_OPENSSL
+    OPENSSLDIR="/"
+    ENGINESDIR="/"
+    MODULESDIR="/")
+
+add_library(ssl STATIC ${OPENSSL_SSL_SRC})
+set_target_properties(ssl PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(ssl
+    PUBLIC "${OPENSSL_GEN_INC}" "${OPENSSL_ROOT}/include"
+    PRIVATE "${OPENSSL_ROOT}" "${OPENSSL_ROOT}/ssl")
+target_compile_definitions(ssl PRIVATE OPENSSL_BUILDING_OPENSSL)
+target_link_libraries(ssl PUBLIC crypto)

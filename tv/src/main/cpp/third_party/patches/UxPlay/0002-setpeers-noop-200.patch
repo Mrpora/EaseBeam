@@ -1,0 +1,106 @@
+--- a/lib/raop.c
++++ b/lib/raop.c
+@@ -437,6 +437,9 @@
+             handler = &raop_handler_flush;
+         } else if (!strcmp(method, "TEARDOWN")) {
+             handler = &raop_handler_teardown;
++        } else if (!strcmp(method, "SETPEERS")) {
++            /* EaseBeam D-AP0/plan T-D1: SETPEERS no-op returning default 200 OK */
++            handler = &raop_handler_setpeers_noop;
+         } else {
+             http_response_init(*response, protocol, 501, "Not Implemented");
+         }
+--- a/lib/raop_handlers.h
++++ b/lib/raop_handlers.h
+@@ -586,7 +586,16 @@
+                      http_request_t *request, http_response_t *response,
+                      char **response_data, int *response_datalen)
+ {
+-    http_response_add_header(response, "Public", "SETUP, RECORD, FLUSH, TEARDOWN, OPTIONS, GET_PARAMETER, SET_PARAMETER");
++    http_response_add_header(response, "Public", "SETUP, RECORD, FLUSH, TEARDOWN, OPTIONS, GET_PARAMETER, SET_PARAMETER, SETPEERS");
++}
++
++static void
++raop_handler_setpeers_noop(raop_conn_t *conn,
++                           http_request_t *request, http_response_t *response,
++                           char **response_data, int *response_datalen)
++{
++    /* EaseBeam D-AP0: SETPEERS (multi-room peer negotiation) is intentionally a
++       no-op answering the default 200 OK initialized by conn_request. */
+ }
+ 
+ static void
+--- a/lib/httpd.c
++++ b/lib/httpd.c
+@@ -24,6 +24,7 @@
+ 
+ #include "httpd.h"
+ #include "netutils.h"
++#include "global.h" /* EaseBeam patch 0002: GLOBAL_VERSION for SETPEERS no-op response */
+ #include "http_request.h"
+ #include "compat.h"
+ #include "logger.h"
+@@ -556,6 +557,63 @@
+             }
+ 
+             /* Parse HTTP request from data read from connection */
++            /* EaseBeam patch 0002 (D-AP0/plan T-D1): SETPEERS (multi-room peer
++             * negotiation) is intentionally a no-op answering 200 OK. llhttp 9.x
++             * generated token tables have no entry for this legacy RTSP method
++             * (HPE_INVALID_METHOD), so it is answered before the parser sees it;
++             * the request bytes are never fed to llhttp.
++             * ①席 M-1 fix: the upstream recv path leaves buffer[0..recv_datalen)
++             * without a NUL terminator, so scanning must never read past
++             * recv_datalen. Terminate in place when there is room
++             * (recv_datalen < sizeof(buffer)); a full 1024-byte read with no
++             * terminator is not a complete request and falls through to the
++             * llhttp path, which parses or rejects it. No out-of-bounds read. */
++            if (recv_datalen < (int) sizeof(buffer)) {
++                buffer[recv_datalen] = '\0';
++            }
++            if (recv_datalen >= 9 && recv_datalen < (int) sizeof(buffer) &&
++                strncmp(buffer, "SETPEERS ", 9) == 0 &&
++                strstr(buffer, "\r\n\r\n") != NULL) {
++                char cseq_line[40] = {0};
++                const char *cseq_field = strstr(buffer, "CSeq:");
++                if (cseq_field) {
++                    int cs = 0, ci = 5;
++                    while (cseq_field[ci] == ' ') ci++;
++                    cseq_line[cs++] = 'C';
++                    cseq_line[cs++] = 'S';
++                    cseq_line[cs++] = 'e';
++                    cseq_line[cs++] = 'q';
++                    cseq_line[cs++] = ':';
++                    cseq_line[cs++] = ' ';
++                    while (cseq_field[ci] >= '0' && cseq_field[ci] <= '9' &&
++                           cs < (int) sizeof(cseq_line) - 2) {
++                        cseq_line[cs++] = cseq_field[ci++];
++                    }
++                    cseq_line[cs] = '\0';
++                }
++                char setpeers_resp[160];
++                snprintf(setpeers_resp, sizeof(setpeers_resp),
++                         "RTSP/1.0 200 OK\r\n"
++                         "Audio-Jack-Status: connected; type=digital\r\n"
++                         "Server: AirTunes/" GLOBAL_VERSION "\r\n"
++                         "%s\r\n\r\n", cseq_line);
++                int resp_len = (int) strlen(setpeers_resp);
++                int written = 0;
++                while (written < resp_len) {
++                    int ret = send(connection->socket_fd, setpeers_resp + written,
++                                   resp_len - written, 0);
++                    if (ret == -1) {
++                        logger_log(httpd->logger, LOGGER_ERR,
++                                   "httpd error sending SETPEERS no-op response");
++                        break;
++                    }
++                    written += ret;
++                }
++                logger_log(httpd->logger, LOGGER_INFO,
++                           "SETPEERS answered with no-op 200 OK (D-AP0)");
++                continue;
++            }
++
+             http_request_add_data(connection->request, buffer, recv_datalen);
+             if (http_request_has_error(connection->request)) {
+                 char *data = utils_data_to_text((const char *) buffer, recv_datalen);

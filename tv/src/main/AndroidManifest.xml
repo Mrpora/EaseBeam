@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Android 10+ 后台启动 Activity 受限：经全屏意图通知拉起播放器（USE_FULL_SCREEN_INTENT，
+         targetSdk 28 默认授予；全屏意图目标 PlayerActivity 于 Task 9 注册） -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+
+    <uses-feature android:name="android.software.leanback" android:required="false"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+
+    <!-- D-M10-10 真机修复：SMB 大文件播放 + 4K 解码下 96MB 默认堆被撑爆（真机
+         OOM 定证：SMB2ReadResponse 262KB 分配失败 → 进程崩溃回首页）。largeHeap
+         提高上限；配合 LanInputStream 128KB 预读与 ExoPlayer 缓冲收紧（见
+         ExoPlayerPort.buildPlayer）。 -->
+    <application
+        android:allowBackup="false"
+        android:largeHeap="true"
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:banner="@drawable/tv_banner"
+        android:usesCleartextTraffic="true"
+        android:theme="@style/Theme.EaseBeam">
+        <!-- 主页（M3-W2 Task 6 入口切换）：唯一 LAUNCHER（原 MainActivity 入口随退役删除，
+             其入口语义——前台服务拉起/uiVisible 维护/会话联动——已平移至 M3HomeActivity）；
+             exported=true 为 LAUNCHER 必需。 -->
+        <activity
+            android:name=".ui.home.M3HomeActivity"
+            android:exported="true"
+            android:theme="@style/Theme.EaseBeam.Launch">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+        <!-- 全屏播放页（Task 9）：singleTask 保证通知/拉起路径复用同一实例；
+             showWhenLocked/turnScreenOn 支持 LOCKED 休眠中收到投屏直接点亮
+             （API<27 由代码内 FLAG_SHOW_WHEN_LOCKED/FLAG_TURN_SCREEN_ON 兜底）。
+             仅应用内启动（通知 PendingIntent / startActivity），无需 exported。 -->
+        <activity
+            android:name=".PlayerActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"/>
+
+        <!-- 浏览页（M3-W3 Task 4，M2 NetworkActivity 浏览态单层化替换——列表态已并入
+             主页 M3HomeActivity/ResourceRowView）：仅应用内启动（M3 主页浏览发起/播放页
+             browse 来源 BACK 返回路径），无需 exported；播放页 BACK 经
+             CLEAR_TOP|SINGLE_TOP 复用既有实例以恢复内存态浏览位置（M3BrowseActivity
+             类 KDoc 位置记忆段——M2 形态零变更）。 -->
+        <activity
+            android:name=".ui.browse.M3BrowseActivity"
+            android:exported="false"/>
+
+        <!-- 局域网图片 / 纯文本 / 富 Markdown 查看器（离线零外联、TV 遥控友好）。 -->
+        <activity
+            android:name=".ui.viewer.MediaViewerActivity"
+            android:exported="false"/>
+
+        <!-- 投屏接收页（M3-W4 Task 1，spec §4.2 四态）：exported=false（M3BrowseActivity 先例）；
+             controller 侧经 adb shell am start +debug 注入门广播驱动四态走查（W4 惯例）。
+             E-5 launchMode=singleTask（修正案扩项授权内，披露：对齐 PlayerActivity 先例
+             「singleTask 保证通知/拉起路径复用同一实例」）——AirPlayService 会话拉起
+             （E-5 拉起接线）重复 startActivity/FSI 点击复用同实例（onNewIntent 光聚重演
+             E-4 代码面就绪由此生效）；standard 会话期重复拉起会叠实例（I-7 挂点重叠窗）。 -->
+        <activity
+            android:name=".ui.cast.M3CastActivity"
+            android:exported="false"
+            android:launchMode="singleTask"/>
+
+        <!-- 投屏接收总装配前台服务（START_STICKY，组件内自管前台通知）。 -->
+        <service
+            android:name=".ReceiverService"
+            android:exported="false"/>
+
+        <!-- AirPlay 前台服务（M6 T-E1/M4）：ReceiverService 装配末尾拉起（同生命周期），
+             通知并入 CHANNEL_RUNTIME 单通知双能力（同 id=1）；仅应用内启动无需 exported。
+             类在 io.easebeam.airplay 包（相对名会误解析到 .app.airplay——用全限定名）。
+             （Manifest 为编译/运行必需波及，plan E-1 Files 清单外——evidence m6-e1 披露。） -->
+        <service
+            android:name="io.easebeam.airplay.AirPlayService"
+            android:exported="false"/>
+
+        <!-- 开机自启（Task 9，受 Prefs.autoStart 开关控制；RECEIVE_BOOT_COMPLETED 为
+             受保护广播，exported=true 仅为接收系统广播所需） -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

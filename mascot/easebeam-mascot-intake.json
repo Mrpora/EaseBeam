@@ -1,0 +1,77 @@
+{
+  "name": "easebeam-mascot",
+  "lang": "zh",
+  "source": "EaseBeam（逸映）官方看板娘",
+  "identity": {
+    "age": 12,
+    "gender": "female",
+    "en": "A cute chibi-proportioned East Asian girl mascot, modern cozy home-tech vibe, roughly 2.3-head tall rounded proportions",
+    "text": "Q 版约 2.3 头身萌系少女形象，现代居家科技看板娘",
+    "source": "inferred"
+  },
+  "face": {
+    "en": "Soft rounded chibi face with rosy peach cheeks, large sparkling bright cyan eyes with dark pupils and clean white catchlights, small thin dark curved eyebrows, tiny nose dot, cheerful open-mouth smile showing a coral tongue",
+    "text": "圆润 Q 版小脸、淡粉腮红、明亮大青眼含高光、细弯眉、小巧开心张口笑",
+    "source": "stated"
+  },
+  "hair": {
+    "en": "Short fluffy dark midnight-navy bob hair with swept bangs and subtle cyan inner peek highlights on the left side (viewer's left), wearing a glowing bright cyan crescent-moon hairclip tucked neatly on the left side of her head (viewer's right)",
+    "text": "深藏青色齐耳短波波头、微碎刘海、内侧青色挑染（画面左侧），左侧发间（画面右侧）别着发光青色月牙发夹",
+    "source": "stated"
+  },
+  "build": {
+    "en": "Small adorable rounded chibi build with short arms and short legs, relaxed upright standing posture, empty hands resting softly at her sides",
+    "text": "圆润可爱 Q 版身材，短手短脚，正面自然站姿，双手空着微垂于身侧",
+    "source": "stated"
+  },
+  "skin": {
+    "en": "Fair smooth warm-peach skin with soft pink cheek blush",
+    "text": "白皙光滑暖调肤色，脸颊带柔和粉晕",
+    "source": "inferred"
+  },
+  "backCue": {
+    "en": "Rounded dark midnight-navy bob hair ending neatly above the shoulders, the folded oversized dark navy hoodie hood resting flat on the upper back, plain dark navy hoodie back with subtle rounded hem",
+    "text": "深藏青波波头齐肩收尾，连帽自然贴在后背上方，卫衣背面简洁无图案、圆润下摆",
+    "source": "inferred"
+  },
+  "outfit": {
+    "id": "default",
+    "label": "常服 · 深海青连帽卫衣",
+    "top": {
+      "en": "an oversized dark midnight-blue cozy pullover hoodie worn as a mini hoodie dress, with a relaxed hood, two straight glowing cyan drawstrings hanging from the neckline, subtle thin cyan seam lines near the shoulders, a large front kangaroo pocket edged with a thin cyan trim, and slightly baggy long sleeves with ribbed cuffs",
+      "text": "宽松深海藏青连帽卫衣（长款可作卫衣裙），领口两条青色抽绳，肩部细青线装饰，前置袋鼠口袋带细青色滚边，宽松微堆叠长袖",
+      "source": "stated"
+    },
+    "bottom": {
+      "en": "bare legs extending from beneath the oversized hoodie hem down to short dark midnight-navy ankle socks with clean rounded toes",
+      "text": "卫衣下摆之下露腿，搭配深藏青色及踝短袜",
+      "source": "stated"
+    },
+    "details": [
+      {
+        "slot": "hair",
+        "en": "the glowing bright cyan crescent-moon hairclip tucked neatly into the short dark midnight-navy bob hair",
+        "text": "别在深藏青短发上的发光青色月牙发夹",
+        "source": "stated"
+      },
+      {
+        "slot": "neck",
+        "en": "the relaxed dark midnight-blue hoodie neckline and the two straight bright cyan drawstrings hanging at the chest",
+        "text": "深藏青卫衣领口与垂在胸前的两条青色抽绳",
+        "source": "stated"
+      },
+      {
+        "slot": "sleeve",
+        "en": "one baggy dark midnight-blue hoodie sleeve cuff with its thin ribbed edge and relaxed wrist opening",
+        "text": "宽松深藏青卫衣单只袖口与罗纹收口",
+        "source": "inferred"
+      },
+      {
+        "slot": "feet",
+        "en": "short dark midnight-navy ankle socks with clean rounded toes standing on a flat surface",
+        "text": "深藏青色及踝短袜与圆润脚尖",
+        "source": "inferred"
+      }
+    ]
+  }
+}

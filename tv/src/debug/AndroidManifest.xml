@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- debug 变体增量 manifest（spec §10 W1 行 + D-M2-9）：注册 W1 配置注入 receiver 与
+     W4 接收页四态注入 receiver（DebugConfigReceiver 同款 debug 源集形态——release 变体
+     不含本文件与 debug 源集，零攻击面）。exported=true 为 adb shell am broadcast 注入
+     所需（shell 侧非应用内调用，受 Android 12+ exported 显式声明约束）。 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <!-- W4 出口验收缺口修复（手册 §2 纪律 1「am start 驱动页面」）：M3CastActivity
+             main 声明 exported=false，API 34 下 shell uid 无 START_ANY_ACTIVITY 豁免，
+             adb shell am start 被 SecurityException 拦——debug 变体 override 为 exported=true
+             （tools:node replace 整节点替换；release 不含本文件，零攻击面）。
+             E-5：launchMode=singleTask 必须在此复述——tools:node replace 整节点替换会
+             抹掉 main 声明的同名属性（debug 拉起冒烟与生产同一复用形态，防 debug/rel
+             launchMode 漂移）。 -->
+        <activity
+            android:name="io.easebeam.app.ui.cast.M3CastActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            tools:node="replace"/>
+
+        <!-- D-M10-12/13：生产链路 spike（lan:// → CastSession.setUri → PlayerActivity），
+             与浏览页播放同一通路，供 adb 直拉验证自动兜底。 -->
+        <activity
+            android:name="io.easebeam.app.spike.LanPlaySpikeActivity"
+            android:exported="true"/>
+
+        <!-- 量化测试探针（debug 专用）：MediaProjection 抓帧号 + 媒体时钟，测量帧节奏与音画偏移。 -->
+        <activity
+            android:name="io.easebeam.app.spike.PacingProbeActivity"
+            android:exported="true"/>
+
+        <!-- M11 解码包自测：MKV 字节 → 回环 socket → native 桥 → 输出 MKV 落盘。 -->
+        <activity
+            android:name="io.easebeam.app.spike.BridgeSelfTestActivity"
+            android:exported="true"/>
+
+        <!-- D-M10-13 诊断：系统原生 MediaPlayer 对照探针（分离「设备硬解能力」与
+             「封装/管线开销」两假设；debug 变体专用）。 -->
+        <activity
+            android:name="io.easebeam.app.spike.MediaPlayerSpikeActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"/>
+
+        <receiver
+            android:name="io.easebeam.app.lan.DebugConfigReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="io.easebeam.DEBUG_INJECT_SERVER"/>
+            </intent-filter>
+        </receiver>
+
+        <!-- W4 Task 1 Step 3 调试门：接收页四态注入（extra=state 序号 0-3）。
+             用法：adb shell am broadcast -a io.easebeam.debug.CAST_UI 再附 ei 参数 state N -->
+        <receiver
+            android:name="io.easebeam.app.ui.cast.CastUiDebugReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="io.easebeam.debug.CAST_UI"/>
+            </intent-filter>
+        </receiver>
+
+        <!-- E-5 调试门（T-E5 拉起冒烟通道——plan E-7「debug broadcast+Fake 事件双通道」的
+             会话侧先期落点）：AirPlay 会话事件注入（extra=event 序号 0-4；Starting/
+             StreamParams/Metadata/Ended 直入 AirPlaySession.onEvent 真链——拉起接线
+             Starting/MIRRORING→startActivity/FSI 实证）。用法：adb shell am broadcast
+             -a io.easebeam.debug.AIRPLAY_SESSION 再附 ei 参数 event N（API 34 隐式 action
+             不达——须 -n 显式组件，E-4 冒烟先例）。 -->
+        <receiver
+            android:name="io.easebeam.app.session.AirPlaySessionDebugReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="io.easebeam.debug.AIRPLAY_SESSION"/>
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

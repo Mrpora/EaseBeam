@@ -1,0 +1,38 @@
+diff --git a/lib/crypto.c b/lib/crypto.c
+index 4c04317..ed20cd6 100644
+--- a/lib/crypto.c
++++ b/lib/crypto.c
+@@ -34,6 +34,7 @@
+ #include <stdbool.h>
+ #ifndef _WIN32
+ #include <fcntl.h>
++#include <sys/stat.h>
+ #include <unistd.h>
+ #endif
+ 
+@@ -420,6 +421,10 @@ ed25519_key_t *ed25519_key_generate(const char *device_id, const char *keyfile,
+         if (use_keyfile) {
+ #ifndef _WIN32
+             int fd = open(keyfile, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0600);
++            if (fd >= 0 && fchmod(fd, 0600) != 0) {
++                close(fd);
++                fd = -1;
++            }
+             file = (fd >= 0) ? fdopen(fd, "w") : NULL;
+             if (fd >= 0 && !file) {
+                 close(fd);
+diff --git a/lib/raop_rtp_mirror.c b/lib/raop_rtp_mirror.c
+index 6288c3a..6c7b4f3 100644
+--- a/lib/raop_rtp_mirror.c
++++ b/lib/raop_rtp_mirror.c
+@@ -976,6 +976,10 @@ raop_rtp_mirror_thread(void *arg)
+     if (stream_fd != -1) {
+         CLOSESOCKET(stream_fd);
+     }
++    free(payload);
++    payload = NULL;
++    free(sps_pps);
++    sps_pps = NULL;
+ 
+     // Ensure running reflects the actual state
+     MUTEX_LOCK(raop_rtp_mirror->run_mutex);

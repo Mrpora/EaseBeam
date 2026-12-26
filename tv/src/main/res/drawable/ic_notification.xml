@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 投影图标：白色幕布轮廓 -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5"
+        android:pathData="M41,38 H67 A3,3 0 0 1 70,41 V59 A3,3 0 0 1 67,62 H41 A3,3 0 0 1 38,59 V41 A3,3 0 0 1 41,38 Z"/>
+    <!-- 投影仪机身 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M46,68 H62 A2,2 0 0 1 64,70 V74 A2,2 0 0 1 62,76 H46 A2,2 0 0 1 44,74 V70 A2,2 0 0 1 46,68 Z"/>
+</vector>

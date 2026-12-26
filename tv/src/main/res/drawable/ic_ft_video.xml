@@ -1,0 +1,13 @@
+<!-- ux T7（spec §3.8 / D5）：视频矢量图标（播放三角）；白底 path，颜色由 BrowseRowView tint 控制。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="round"
+        android:pathData="M7.5,5.5 L18.5,12 L7.5,18.5 Z" />
+</vector>

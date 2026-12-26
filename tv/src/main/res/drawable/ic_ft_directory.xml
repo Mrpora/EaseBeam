@@ -1,0 +1,10 @@
+<!-- ux T7（spec §3.8 / D5）：目录矢量图标；白底 path，颜色由 BrowseRowView tint 控制。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M4.5,5 L9.5,5 L11.5,7.2 L19.5,7.2 C20.33,7.2 21,7.87 21,8.7 L21,17.5 C21,18.33 20.33,19 19.5,19 L4.5,19 C3.67,19 3,18.33 3,17.5 L3,6.5 C3,5.67 3.67,5 4.5,5 Z" />
+</vector>

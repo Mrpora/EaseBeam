@@ -1,0 +1,40 @@
+--- a/libavformat/matroskaenc.c
++++ b/libavformat/matroskaenc.c
+@@ -1881,7 +1881,9 @@
+     // reserve space for the duration
+     mkv->duration = 0;
+     mkv->duration_offset = avio_tell(pb);
+-    if (!mkv->is_live) {
++    /* EaseBeam: even in live mode write the known duration up front; players may
++     * require a valid Matroska Duration before rendering subtitle streams. */
++    if (!mkv->is_live || s->duration > 0) {
+         int64_t metadata_duration = get_metadata_duration(s);
+ 
+         if (s->duration > 0) {
+@@ -2354,22 +2356,10 @@
+         if (par->codec_id == AV_CODEC_ID_WEBVTT) {
+             duration = mkv_write_vtt_blocks(s, pb, pkt);
+         } else {
+-            ebml_master blockgroup = start_ebml_master(pb, MATROSKA_ID_BLOCKGROUP,
+-                                                       mkv_blockgroup_size(pkt->size,
+-                                                                           track->track_num_size));
+-
+-#if FF_API_CONVERGENCE_DURATION
+-FF_DISABLE_DEPRECATION_WARNINGS
+-            /* For backward compatibility, prefer convergence_duration. */
+-            if (pkt->convergence_duration > 0) {
+-                duration = pkt->convergence_duration;
+-            }
+-FF_ENABLE_DEPRECATION_WARNINGS
+-#endif
+-            /* All subtitle blocks are considered to be keyframes. */
+-            mkv_write_block(s, pb, MATROSKA_ID_BLOCK, pkt, 1);
+-            put_ebml_uint(pb, MATROSKA_ID_BLOCKDURATION, duration);
+-            end_ebml_master(pb, blockgroup);
++            /* EaseBeam: write subtitle blocks as SimpleBlock with the keyframe flag
++             * set (all subtitle blocks are keyframes). Some players only accept
++             * subtitle packets flagged as keyframes, which BlockGroup cannot carry. */
++            mkv_write_block(s, pb, MATROSKA_ID_SIMPLEBLOCK, pkt, 1);
+         }
+ 
+         if (IS_SEEKABLE(s->pb, mkv)) {

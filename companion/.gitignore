@@ -1,0 +1,12 @@
+# Gradle & IDE
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+
+# Xcode
+iosApp/DerivedData/
+iosApp/build/
+*.xcuserdata

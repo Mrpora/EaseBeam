@@ -1,0 +1,114 @@
+name: EaseBeam CI
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  env-gate:
+    name: 'env-gate (git on PATH + CMake configure chain)'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Install pinned NDK 27.0.12077973 + CMake 3.22.1
+        run: |
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null
+
+      - name: Verify git on PATH
+        run: |
+          command -v git
+          git --version
+
+      - name: Minimal CMake configure trigger (patches auto-apply chain)
+        run: ./gradlew ":tv:configureCMakeDebug[arm64-v8a]"
+
+  tripwire:
+    name: static tripwire (debugSession consumer set)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: debugSession drift tripwire (consumer set must equal exactly 2 files)
+        run: |
+          diff -u <(printf '%s\n' \
+            'tv/src/debug/java/io/easebeam/app/session/AirPlaySessionDebugReceiver.kt' \
+            'tv/src/main/java/io/easebeam/airplay/AirPlayService.kt') \
+            <(grep -rl 'debugSession' tv/src domain/src | sort) \
+            || { echo 'TRIPWIRE RED: debugSession consumer set drifted beyond {AirPlayService.kt, AirPlaySessionDebugReceiver.kt}'; exit 1; }
+          echo 'TRIPWIRE GREEN: debugSession consumer set == exactly 2 files'
+
+  apk-build:
+    name: apk-build (assembleDebug four-ABI split + zero ffmpeg|libav check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Install pinned NDK 27.0.12077973 + CMake 3.22.1
+        run: |
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null
+
+      - name: Build debug APKs (4 ABI externalNativeBuild full chain, per-ABI split)
+        run: ./gradlew :tv:assembleDebug
+
+      - name: Zero-bundling check per package (ffmpeg|libav=0) + size table
+        run: |
+          cd tv/build/outputs/apk/debug
+          table=''
+          for apk in tv-arm64-v8a-debug.apk tv-armeabi-v7a-debug.apk tv-x86-debug.apk tv-x86_64-debug.apk; do
+            abi="${apk#tv-}"; abi="${abi%-debug.apk}"
+            test -f "$apk"
+            so_list="$(unzip -l "$apk" | awk '$NF ~ /^lib\// && $NF ~ /[.]so$/ {print $NF}' | sort)"
+            expected_so="$(printf '%s\n%s' "lib/$abi/libairplay.so" "lib/$abi/librtmp-jni.so")"
+            hits="$(unzip -l "$apk" | grep -icE 'ffmpeg|libav' || true)"
+            echo "== $apk (abi=$abi) =="
+            echo "${so_list:-<none>}"
+            size="$(stat -c%s "$apk")"
+            table="${table}${apk}  ${abi}  ${size} bytes"$'\n'
+            if [ "$so_list" != "$expected_so" ]; then
+              echo "A2 CRITERION RED: $apk .so manifest must be exactly lib/$abi/libairplay.so and lib/$abi/librtmp-jni.so"
+              exit 1
+            fi
+            if [ "$hits" != "0" ]; then
+              echo "A2 CRITERION RED: ffmpeg|libav matched in $apk"
+              exit 1
+            fi
+          done
+          echo '== four-package size table =='
+          printf '%s' "$table"
+          echo 'ZERO-BUNDLING GREEN: 4 split APKs clean'
+
+      - name: Upload APK artifact (four split packages)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tv-debug-apk
+          path: tv/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

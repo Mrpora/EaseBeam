@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <!-- 深底圆角色块（TV banner，320x180） -->
+    <path
+        android:fillColor="#0E0E12"
+        android:pathData="M16,0 H304 A16,16 0 0 1 320,16 V164 A16,16 0 0 1 304,180 H16 A16,16 0 0 1 0,164 V16 A16,16 0 0 1 16,0 Z"/>
+</vector>

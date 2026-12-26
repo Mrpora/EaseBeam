@@ -1,0 +1,1132 @@
+diff --git a/lib/crypto.c b/lib/crypto.c
+index 762c648..4c04317 100644
+--- a/lib/crypto.c
++++ b/lib/crypto.c
+@@ -32,6 +32,10 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <stdbool.h>
++#ifndef _WIN32
++#include <fcntl.h>
++#include <unistd.h>
++#endif
+ 
+ #include "utils.h"
+ 
+@@ -49,10 +53,14 @@ uint8_t waste[AES_128_BLOCK_SIZE];
+ 
+ // Common AES utilities
+ 
+-void handle_error(const char* location) {
++static void log_crypto_error(const char* location) {
+     long error = ERR_get_error();
+     const char* error_str = ERR_error_string(error, NULL);
+     fprintf(stderr, "Crypto error at %s: %s\n", location, error_str);
++}
++
++void handle_error(const char* location) {
++    log_crypto_error(location);
+     exit(EXIT_FAILURE);
+ }
+ 
+@@ -275,28 +283,33 @@ int gcm_encrypt(const unsigned char *plaintext, int plaintext_len, unsigned char
+     
+     int ciphertext_len = 0;
+ 
+-    if(!(ctx = EVP_CIPHER_CTX_new()))
+-      handle_error(__func__);
+-
+-    if(1 != EVP_EncryptInit_ex(ctx, EVP_aes_128_gcm(), NULL, NULL, NULL))
+-        handle_error(__func__);
+-
+-    if(1 != EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_GCM_SET_IVLEN, 16, NULL))
+-        handle_error(__func__);
+-
+-    if(1 != EVP_EncryptInit_ex(ctx, NULL, NULL, key, iv))
+-        handle_error(__func__);
++    if(!(ctx = EVP_CIPHER_CTX_new())) {
++        log_crypto_error(__func__);
++        return -1;
++    }
+ 
+-    if(1 != EVP_EncryptUpdate(ctx, ciphertext, &len, plaintext, plaintext_len))
+-        handle_error(__func__);
++    if(1 != EVP_EncryptInit_ex(ctx, EVP_aes_128_gcm(), NULL, NULL, NULL) ||
++       1 != EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_GCM_SET_IVLEN, 16, NULL) ||
++       1 != EVP_EncryptInit_ex(ctx, NULL, NULL, key, iv) ||
++       1 != EVP_EncryptUpdate(ctx, ciphertext, &len, plaintext, plaintext_len)) {
++        log_crypto_error(__func__);
++        EVP_CIPHER_CTX_free(ctx);
++        return -1;
++    }
+     ciphertext_len = len;
+ 
+-    if(1 != EVP_EncryptFinal_ex(ctx, ciphertext + len, &len))
+-        handle_error(__func__);
++    if(1 != EVP_EncryptFinal_ex(ctx, ciphertext + len, &len)) {
++        log_crypto_error(__func__);
++        EVP_CIPHER_CTX_free(ctx);
++        return -1;
++    }
+     ciphertext_len += len;
+ 
+-    if(1 != EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_GCM_GET_TAG, 16, tag))
+-        handle_error(__func__);
++    if(1 != EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_GCM_GET_TAG, 16, tag)) {
++        log_crypto_error(__func__);
++        EVP_CIPHER_CTX_free(ctx);
++        return -1;
++    }
+ 
+     EVP_CIPHER_CTX_free(ctx);
+ 
+@@ -308,25 +321,32 @@ int gcm_decrypt(unsigned char *ciphertext, int ciphertext_len, unsigned char *pl
+ {
+     EVP_CIPHER_CTX *ctx = NULL;
+ 
+-    if(!(ctx = EVP_CIPHER_CTX_new()))
+-        handle_error(__func__);
+-
+-    if(!EVP_DecryptInit_ex(ctx, EVP_aes_128_gcm(), NULL, NULL, NULL))
+-        handle_error(__func__);
+-
+-    if(!EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_GCM_SET_IVLEN, 16, NULL))
+-        handle_error(__func__);
++    if(!(ctx = EVP_CIPHER_CTX_new())) {
++        log_crypto_error(__func__);
++        return -1;
++    }
+ 
+-    if(!EVP_DecryptInit_ex(ctx, NULL, NULL, key, iv))
+-        handle_error(__func__);
++    if(!EVP_DecryptInit_ex(ctx, EVP_aes_128_gcm(), NULL, NULL, NULL) ||
++       !EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_GCM_SET_IVLEN, 16, NULL) ||
++       !EVP_DecryptInit_ex(ctx, NULL, NULL, key, iv)) {
++        log_crypto_error(__func__);
++        EVP_CIPHER_CTX_free(ctx);
++        return -1;
++    }
+ 
+     int len = 0;
+-    if(!EVP_DecryptUpdate(ctx, plaintext, &len, ciphertext, ciphertext_len))
+-        handle_error(__func__);
++    if(!EVP_DecryptUpdate(ctx, plaintext, &len, ciphertext, ciphertext_len)) {
++        log_crypto_error(__func__);
++        EVP_CIPHER_CTX_free(ctx);
++        return -1;
++    }
+     int plaintext_len = len;
+ 
+-    if(!EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_GCM_SET_TAG, 16, tag))
+-        handle_error(__func__);
++    if(!EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_GCM_SET_TAG, 16, tag)) {
++        log_crypto_error(__func__);
++        EVP_CIPHER_CTX_free(ctx);
++        return -1;
++    }
+ 
+     int ret = EVP_DecryptFinal_ex(ctx, plaintext + len, &len);
+ 
+@@ -398,7 +418,15 @@ ed25519_key_t *ed25519_key_generate(const char *device_id, const char *keyfile,
+         }
+         EVP_PKEY_CTX_free(pctx);
+         if (use_keyfile) {
++#ifndef _WIN32
++            int fd = open(keyfile, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0600);
++            file = (fd >= 0) ? fdopen(fd, "w") : NULL;
++            if (fd >= 0 && !file) {
++                close(fd);
++            }
++#else
+             file = fopen(keyfile, "w");
++#endif
+             if (file) {
+                 bp = BIO_new_fp(file, BIO_NOCLOSE);
+                 PEM_write_bio_PrivateKey(bp, key->pkey, NULL, NULL, 0, NULL, NULL);
+@@ -470,16 +498,21 @@ int ed25519_verify(const unsigned char *signature, size_t signature_len,
+ {
+     EVP_MD_CTX *mctx = EVP_MD_CTX_new();
+     if (!mctx) {
+-        handle_error(__func__);
++        log_crypto_error(__func__);
++        return 0;
+     }
+ 
+     if (!EVP_DigestVerifyInit(mctx, NULL, NULL, NULL, key->pkey)) {
+-        handle_error(__func__);
++        log_crypto_error(__func__);
++        EVP_MD_CTX_free(mctx);
++        return 0;
+     }
+ 
+     int ret = EVP_DigestVerify(mctx, signature, signature_len, data, data_len);
+     if (ret < 0) {
+-        handle_error(__func__);
++        log_crypto_error(__func__);
++        EVP_MD_CTX_free(mctx);
++        return 0;
+     }
+ 
+     EVP_MD_CTX_free(mctx);
+diff --git a/lib/fairplay_playfair.c b/lib/fairplay_playfair.c
+index 2a72fdf..d5a2b18 100644
+--- a/lib/fairplay_playfair.c
++++ b/lib/fairplay_playfair.c
+@@ -48,7 +48,9 @@ fairplay_init(logger_t *logger)
+ int
+ fairplay_setup(fairplay_t *fp, const unsigned char req[16], unsigned char res[142])
+ {
+-    assert(fp);
++    if (!fp || !req || !res) {
++        return -1;
++    }
+ 
+     if (req[4] != 0x03) {
+         /* Unsupported fairplay version */
+@@ -56,6 +58,9 @@ fairplay_setup(fairplay_t *fp, const unsigned char req[16], unsigned char res[14
+     }
+ 
+     int mode = req[14];
++    if (mode < 0 || mode >= 4) {
++        return -1;
++    }
+     memcpy(res, reply_message[mode], 142);
+     fp->keymsglen = 0;
+     return 0;
+@@ -64,7 +69,9 @@ fairplay_setup(fairplay_t *fp, const unsigned char req[16], unsigned char res[14
+ int
+ fairplay_handshake(fairplay_t *fp, const unsigned char req[164], unsigned char res[32])
+ {
+-    assert(fp);
++    if (!fp || !req || !res) {
++        return -1;
++    }
+ 
+     if (req[4] != 0x03) {
+         /* Unsupported fairplay version */
+diff --git a/lib/http_request.c b/lib/http_request.c
+index ec030c4..e874412 100644
+--- a/lib/http_request.c
++++ b/lib/http_request.c
+@@ -23,6 +23,11 @@
+ #include "http_request.h"
+ #include "llhttp/llhttp.h"
+ 
++#define HTTP_MAX_URL_LEN 4096
++#define HTTP_MAX_HEADER_FIELDS 256
++#define HTTP_MAX_HEADER_LEN 65536
++#define HTTP_MAX_BODY_LEN (16 * 1024 * 1024)
++
+ struct http_request_s {
+     llhttp_t parser;
+     llhttp_settings_t parser_settings;
+@@ -32,6 +37,9 @@ struct http_request_s {
+     char *url;
+     char protocol[9];
+ 
++    const char *chunk_start;
++    const char *chunk_end;
++
+     char **headers;
+     int headers_size;
+     int headers_index;
+@@ -46,15 +54,31 @@ static int
+ on_url(llhttp_t *parser, const char *at, size_t length)
+ {
+     http_request_t *request = parser->data;
+-    int urllen = request->url ? strlen(request->url) : 0;
++    size_t urllen = request->url ? strlen(request->url) : 0;
+ 
+-    request->url = realloc(request->url, urllen+length+1);
+-    assert(request->url);
+-
+-    request->url[urllen] = '\0';
+-    strncat(request->url, at, length);
++    if (length > HTTP_MAX_URL_LEN || urllen > HTTP_MAX_URL_LEN - length) {
++        return -1;
++    }
+ 
+-    strncpy(request->protocol, at + length + 1, 8);
++    char *new_url = realloc(request->url, urllen + length + 1);
++    if (!new_url) {
++        return -1;
++    }
++    request->url = new_url;
++
++    memcpy(request->url + urllen, at, length);
++    request->url[urllen + length] = '\0';
++
++    if (request->chunk_start && request->chunk_end &&
++        at >= request->chunk_start && at <= request->chunk_end) {
++        size_t rem = (size_t) (request->chunk_end - at);
++        if (rem > length + 1) {
++            size_t avail = rem - (length + 1);
++            size_t to_copy = avail < 8 ? avail : 8;
++            memcpy(request->protocol, at + length + 1, to_copy);
++            request->protocol[to_copy] = '\0';
++        }
++    }
+ 
+     return 0;
+ }
+@@ -71,26 +95,46 @@ on_header_field(llhttp_t *parser, const char *at, size_t length)
+ 
+     /* Allocate space for new field-value pair */
+     if (request->headers_index == request->headers_size) {
+-        request->headers_size += 2;
+-        request->headers = realloc(request->headers,
+-                                   request->headers_size*sizeof(char*));
+-        assert(request->headers);
++        if (request->headers_size >= HTTP_MAX_HEADER_FIELDS * 2) {
++            return -1;
++        }
++        int new_size = request->headers_size + 2;
++        char **new_headers = realloc(request->headers,
++                                     (size_t) new_size * sizeof(char*));
++        if (!new_headers) {
++            return -1;
++        }
++        request->headers = new_headers;
++        request->headers_size = new_size;
+         request->headers[request->headers_index] = NULL;
+         request->headers[request->headers_index+1] = NULL;
+     }
+ 
+     /* Allocate space in the current header string */
+     if (request->headers[request->headers_index] == NULL) {
+-        request->headers[request->headers_index] = calloc(1, length + 1);
++        if (length > HTTP_MAX_HEADER_LEN) {
++            return -1;
++        }
++        char *buf = calloc(1, length + 1);
++        if (!buf) {
++            return -1;
++        }
++        memcpy(buf, at, length);
++        buf[length] = '\0';
++        request->headers[request->headers_index] = buf;
+     } else {
+-        request->headers[request->headers_index] = realloc(
+-                request->headers[request->headers_index],
+-                strlen(request->headers[request->headers_index]) + length + 1
+-        );
++        size_t cur_len = strlen(request->headers[request->headers_index]);
++        if (length > HTTP_MAX_HEADER_LEN || cur_len > HTTP_MAX_HEADER_LEN - length) {
++            return -1;
++        }
++        char *buf = realloc(request->headers[request->headers_index], cur_len + length + 1);
++        if (!buf) {
++            return -1;
++        }
++        memcpy(buf + cur_len, at, length);
++        buf[cur_len + length] = '\0';
++        request->headers[request->headers_index] = buf;
+     }
+-    assert(request->headers[request->headers_index]);
+-
+-    strncat(request->headers[request->headers_index], at, length);
+     return 0;
+ }
+ 
+@@ -103,19 +147,35 @@ on_header_value(llhttp_t *parser, const char *at, size_t length)
+     if (request->headers_index%2 == 0) {
+         request->headers_index++;
+     }
++    if (!request->headers || request->headers_index >= request->headers_size) {
++        return -1;
++    }
+ 
+     /* Allocate space in the current header string */
+     if (request->headers[request->headers_index] == NULL) {
+-        request->headers[request->headers_index] = calloc(1, length + 1);
++        if (length > HTTP_MAX_HEADER_LEN) {
++            return -1;
++        }
++        char *buf = calloc(1, length + 1);
++        if (!buf) {
++            return -1;
++        }
++        memcpy(buf, at, length);
++        buf[length] = '\0';
++        request->headers[request->headers_index] = buf;
+     } else {
+-        request->headers[request->headers_index] = realloc(
+-                request->headers[request->headers_index],
+-                strlen(request->headers[request->headers_index]) + length + 1
+-        );
++        size_t cur_len = strlen(request->headers[request->headers_index]);
++        if (length > HTTP_MAX_HEADER_LEN || cur_len > HTTP_MAX_HEADER_LEN - length) {
++            return -1;
++        }
++        char *buf = realloc(request->headers[request->headers_index], cur_len + length + 1);
++        if (!buf) {
++            return -1;
++        }
++        memcpy(buf + cur_len, at, length);
++        buf[cur_len + length] = '\0';
++        request->headers[request->headers_index] = buf;
+     }
+-    assert(request->headers[request->headers_index]);
+-
+-    strncat(request->headers[request->headers_index], at, length);
+     return 0;
+ }
+ 
+@@ -124,11 +184,19 @@ on_body(llhttp_t *parser, const char *at, size_t length)
+ {
+     http_request_t *request = parser->data;
+ 
+-    request->data = realloc(request->data, request->datalen + length);
+-    assert(request->data);
++    if (request->datalen < 0 || length > HTTP_MAX_BODY_LEN ||
++        (size_t) request->datalen > HTTP_MAX_BODY_LEN - length) {
++        return -1;
++    }
++
++    char *new_data = realloc(request->data, (size_t) request->datalen + length);
++    if (!new_data) {
++        return -1;
++    }
++    request->data = new_data;
+ 
+-    memcpy(request->data+request->datalen, at, length);
+-    request->datalen += length;
++    memcpy(request->data + request->datalen, at, length);
++    request->datalen += (int) length;
+     return 0;
+ }
+ 
+@@ -182,7 +250,11 @@ http_request_add_data(http_request_t *request, const char *data, int datalen)
+ {
+     assert(request);
+ 
++    request->chunk_start = data;
++    request->chunk_end = (data && datalen > 0) ? (data + datalen) : data;
+     int ret = llhttp_execute(&request->parser, data, datalen);
++    request->chunk_start = NULL;
++    request->chunk_end = NULL;
+ 
+     /* support for "Upgrade" to reverse http ("PTTH/1.0") protocol */
+     llhttp_resume_after_upgrade(&request->parser);
+@@ -266,7 +338,7 @@ http_request_get_header(http_request_t *request, const char *name)
+     }
+ 
+     for (int i = 0; i < request->headers_size; i += 2) {
+-        if (!strcmp(request->headers[i], name)) {
++        if (request->headers[i] && !strcmp(request->headers[i], name)) {
+             return request->headers[i+1];
+         }
+     }
+@@ -285,13 +357,20 @@ http_request_header_get_size(http_request_t *request, int *num_fields, size_t *m
+     if (num_fields) {
+         *num_fields = request->headers_size / 2;
+     }
+-    for (int i = 0; i < request->headers_size; i +=2) {
+-        size_t len = strlen(request->headers[i]);
+-        total += len;
+-        if (i % 2 == 0 && max_field_len && len > *max_field_len) {
+-            *max_field_len = len;
+-        } else if (max_value_len && len > *max_value_len) {
+-            *max_value_len = len;
++    for (int i = 0; i < request->headers_size; i += 2) {
++        if (request->headers[i]) {
++            size_t flen = strlen(request->headers[i]);
++            total += flen;
++            if (max_field_len && flen > *max_field_len) {
++                *max_field_len = flen;
++            }
++        }
++        if (i + 1 < request->headers_size && request->headers[i + 1]) {
++            size_t vlen = strlen(request->headers[i + 1]);
++            total += vlen;
++            if (max_value_len && vlen > *max_value_len) {
++                *max_value_len = vlen;
++            }
+         }
+     }
+     return total;
+@@ -320,7 +399,9 @@ http_request_get_header_string(http_request_t *request, char **header_str)
+     }    
+     int len = 0;
+     for (int i = 0; i < request->headers_size; i++) {
+-        len += strlen(request->headers[i]);
++        if (request->headers[i]) {
++            len += strlen(request->headers[i]);
++        }
+         if (i % 2 == 0) {
+             len += 2;
+         } else {
+@@ -328,13 +409,17 @@ http_request_get_header_string(http_request_t *request, char **header_str)
+         }
+     }
+     char *str = (char *) calloc(len+1, sizeof(char));
+-    assert(str);
++    if (!str) {
++        *header_str = NULL;
++        return 0;
++    }
+     *header_str = str;
+     char *p = str;
+     int n = len + 1;
+     for (int i = 0; i < request->headers_size; i++) {
+-        int hlen = strlen(request->headers[i]); 
+-        snprintf(p, n, "%s", request->headers[i]);
++        const char *val = request->headers[i] ? request->headers[i] : "";
++        int hlen = strlen(val);
++        snprintf(p, n, "%s", val);
+         n -= hlen;
+         p += hlen;
+         if (i % 2 == 0) {
+diff --git a/lib/httpd.c b/lib/httpd.c
+index f9bf1c0..fd42869 100644
+--- a/lib/httpd.c
++++ b/lib/httpd.c
+@@ -544,7 +544,7 @@ httpd_thread(void *arg)
+             if (http_request_is_reverse(connection->request)) {
+                 /* this is a response from the client to a
+                  * GET /event reverse HTTP request from the server */
+-                if (recv_datalen && logger_debug) {
++                if (recv_datalen && recv_datalen < (int) sizeof(buffer) && logger_debug) {
+                     buffer[recv_datalen] = '\0';
+                     logger_log(httpd->logger, LOGGER_INFO, "<<<< received response from client"
+                                " (reversed HTTP = \"PTTH/1.0\") connection"
+@@ -600,8 +600,11 @@ httpd_thread(void *arg)
+                 int resp_len = (int) strlen(setpeers_resp);
+                 int written = 0;
+                 while (written < resp_len) {
++#ifndef MSG_NOSIGNAL
++#define MSG_NOSIGNAL 0
++#endif
+                     int ret = send(connection->socket_fd, setpeers_resp + written,
+-                                   resp_len - written, 0);
++                                   resp_len - written, MSG_NOSIGNAL);
+                     if (ret == -1) {
+                         logger_log(httpd->logger, LOGGER_ERR,
+                                    "httpd error sending SETPEERS no-op response");
+@@ -653,7 +656,7 @@ httpd_thread(void *arg)
+ 
+                     written = 0;
+                     while (written < datalen) {
+-                        ret = send(connection->socket_fd, data+written, datalen-written, 0);
++                        ret = send(connection->socket_fd, data+written, datalen-written, MSG_NOSIGNAL);
+                         if (ret == -1) {
+                             logger_log(httpd->logger, LOGGER_ERR, "httpd error in sending data");
+                             break;
+diff --git a/lib/raop.c b/lib/raop.c
+index 7a8aceb..1e285a0 100644
+--- a/lib/raop.c
++++ b/lib/raop.c
+@@ -305,7 +305,14 @@ conn_request(void *ptr, http_request_t *request, http_response_t **response) {
+             httpd_set_connection_type(raop->httpd, ptr, CONNECTION_TYPE_AIRPLAY);
+             conn->connection_type = CONNECTION_TYPE_AIRPLAY;
+             conn->client_session_id = (char *) calloc(strlen(client_session_id) + 1, sizeof(char));
+-            assert(conn->client_session_id);
++            if (!conn->client_session_id) {
++                logger_log(raop->logger, LOGGER_ERR, "failed to allocate client_session_id");
++                *response = http_response_create();
++                http_response_init(*response, protocol, 500, "Internal Server Error");
++                http_response_set_disconnect(*response, 1);
++                http_response_finish(*response, NULL, 0);
++                return;
++            }
+             memcpy(conn->client_session_id, client_session_id, strlen(client_session_id));
+             /* airplay video has been requested: shut down any running RAOP udp services */
+             raop_conn_t *raop_conn = (raop_conn_t *) httpd_get_connection_by_type(raop->httpd, CONNECTION_TYPE_RAOP, 1);
+@@ -408,7 +415,12 @@ conn_request(void *ptr, http_request_t *request, http_response_t **response) {
+     }
+     
+     if (client_session_id) {
+-        assert(!strcmp(client_session_id, conn->client_session_id));
++        if (!conn->client_session_id || strcmp(client_session_id, conn->client_session_id) != 0) {
++            logger_log(raop->logger, LOGGER_WARNING, "rejecting request with mismatched X-Apple-Session-ID");
++            http_response_init(*response, protocol, 400, "Bad Request");
++            http_response_set_disconnect(*response, 1);
++            goto finish;
++        }
+     }
+ 
+     logger_log(raop->logger, LOGGER_DEBUG, "Handling request %s with URL %s", method, url);
+diff --git a/lib/raop_handlers.h b/lib/raop_handlers.h
+index 995f113..32402ce 100644
+--- a/lib/raop_handlers.h
++++ b/lib/raop_handlers.h
+@@ -165,7 +165,11 @@ raop_handler_info(raop_conn_t *conn,
+         goto finished;
+     }
+ 
+-    plist_t initial_volume_node = plist_new_real(raop->callbacks.audio_set_client_volume(raop->callbacks.cls)); 
++    double initial_volume = 0.0;
++    if (raop->callbacks.audio_set_client_volume) {
++        initial_volume = raop->callbacks.audio_set_client_volume(raop->callbacks.cls);
++    }
++    plist_t initial_volume_node = plist_new_real(initial_volume);
+     plist_dict_set_item(res_node, "initialVolume", initial_volume_node);
+       
+     plist_t audio_latencies_node = plist_new_array();
+@@ -551,6 +555,11 @@ raop_handler_fpsetup(raop_conn_t *conn,
+     int datalen = 0;
+ 
+     data = (unsigned char *) http_request_get_data(request, &datalen);
++    if (!data) {
++        logger_log(raop->logger, LOGGER_ERR, "Missing fp-setup request data");
++        http_response_init(response, "RTSP/1.0", 400, "Bad Request");
++        return;
++    }
+     if (datalen == 16) {
+         *response_data = calloc(142, sizeof(char));
+         if (*response_data) {
+@@ -558,9 +567,9 @@ raop_handler_fpsetup(raop_conn_t *conn,
+             if (!fairplay_setup(conn->fairplay, data, (unsigned char *) *response_data)) {
+                 *response_datalen = 142;
+             } else {
+-                // Handle error?
+                 free(*response_data);
+                 *response_data = NULL;
++                http_response_init(response, "RTSP/1.0", 400, "Bad Request");
+             }
+         }
+     } else if (datalen == 164) {
+@@ -570,13 +579,14 @@ raop_handler_fpsetup(raop_conn_t *conn,
+             if (!fairplay_handshake(conn->fairplay, data, (unsigned char *) *response_data)) {
+                 *response_datalen = 32;
+             } else {
+-                // Handle error?
+                 free(*response_data);
+                 *response_data = NULL;
++                http_response_init(response, "RTSP/1.0", 400, "Bad Request");
+             }
+         }
+     } else {
+         logger_log(raop->logger, LOGGER_ERR, "Invalid fp-setup data length");
++        http_response_init(response, "RTSP/1.0", 400, "Bad Request");
+         return;
+     }
+ }
+@@ -785,6 +795,14 @@ raop_handler_setup(raop_conn_t *conn,
+         }
+ 
+         plist_get_data_val(req_eiv_node, &eiv, &eiv_len);
++        if (!eiv || eiv_len < 16) {
++            logger_log(raop->logger, LOGGER_ERR, "Invalid eiv length: %llu", (unsigned long long) eiv_len);
++            free(eiv);
++            plist_free(res_root_node);
++            plist_free(req_root_node);
++            http_response_init(response, "RTSP/1.0", 400, "Bad Request");
++            return;
++        }
+         memcpy(aesiv, eiv, 16);
+         free(eiv);	
+         logger_log(raop->logger, LOGGER_DEBUG, "eiv_len = %llu", eiv_len);
+@@ -797,12 +815,20 @@ raop_handler_setup(raop_conn_t *conn,
+         char* ekey = NULL;
+         uint64_t ekey_len = 0;
+         plist_get_data_val(req_ekey_node, &ekey, &ekey_len);
++        if (!ekey || ekey_len < 72) {
++            logger_log(raop->logger, LOGGER_ERR, "Invalid ekey length: %llu", (unsigned long long) ekey_len);
++            free(ekey);
++            plist_free(res_root_node);
++            plist_free(req_root_node);
++            http_response_init(response, "RTSP/1.0", 400, "Bad Request");
++            return;
++        }
+         memcpy(eaeskey,ekey,72);
+         free(ekey);
+         logger_log(raop->logger, LOGGER_DEBUG, "ekey_len = %llu", ekey_len);
+         // eaeskey is 72 bytes, aeskey is 16 bytes
+         if (logger_debug) {
+-            char *str = utils_data_to_string((unsigned char *) eaeskey, ekey_len, 16);
++            char *str = utils_data_to_string((unsigned char *) eaeskey, 72, 16);
+             logger_log(raop->logger, LOGGER_DEBUG, "ekey:\n%s", str);
+             free (str);
+         }
+@@ -815,12 +841,15 @@ raop_handler_setup(raop_conn_t *conn,
+         }
+ 
+         const char *user_agent = http_request_get_header(request, "User-Agent");
+-        logger_log(raop->logger, LOGGER_INFO, "Client identified as User-Agent: %s", user_agent);	
++        logger_log(raop->logger, LOGGER_INFO, "Client identified as User-Agent: %s",
++                   user_agent ? user_agent : "(null)");
+ 
+         bool old_protocol = false;
+ #ifdef OLD_PROTOCOL_CLIENT_USER_AGENT_LIST    /* set in global.h */
+-        if (strstr(OLD_PROTOCOL_CLIENT_USER_AGENT_LIST, user_agent)) old_protocol = true;
+-        if (strstr(user_agent, "AirMyPC")) old_protocol = true;   //AirMyPC/7200 still uses old protocol: unlikely to change (?)
++        if (user_agent) {
++            if (strstr(OLD_PROTOCOL_CLIENT_USER_AGENT_LIST, user_agent)) old_protocol = true;
++            if (strstr(user_agent, "AirMyPC")) old_protocol = true;   //AirMyPC/7200 still uses old protocol: unlikely to change (?)
++        }
+ #endif
+         if  (old_protocol) {    /* some windows AirPlay-client emulators use old AirPlay 1 protocol with unhashed AES key */
+             logger_log(raop->logger, LOGGER_INFO, "Client identifed as using old protocol (unhashed) AES audio key)");
+diff --git a/lib/raop_rtp_mirror.c b/lib/raop_rtp_mirror.c
+index 2bb4f5f..6288c3a 100644
+--- a/lib/raop_rtp_mirror.c
++++ b/lib/raop_rtp_mirror.c
+@@ -155,6 +155,7 @@ raop_rtp_mirror_t *raop_rtp_mirror_init(logger_t *logger, raop_callbacks_t *call
+         return NULL;
+     }
+     if (raop_rtp_mirror_parse_remote(raop_rtp_mirror, remote, remotelen) < 0) {
++        mirror_buffer_destroy(raop_rtp_mirror->buffer);
+         free(raop_rtp_mirror);
+         return NULL;
+     }
+@@ -173,6 +174,7 @@ raop_rtp_mirror_init_aes(raop_rtp_mirror_t *raop_rtp_mirror, uint64_t *streamCon
+ }
+ 
+ #define RAOP_PACKET_LEN 32768
++#define MAX_MIRROR_PAYLOAD_SIZE (16 * 1024 * 1024)
+ /**
+  * Mirror
+  */
+@@ -255,6 +257,21 @@ raop_rtp_mirror_thread(void *arg)
+                            "raop_rtp_mirror error in accept %d %s", sock_err, SOCKET_ERROR_STRING(sock_err));
+                 break;
+             }
++            {
++                int peer_len = 0, expected_len = 0;
++                unsigned int peer_zone = 0, expected_zone = 0;
++                unsigned char *peer_addr = netutils_get_address(&saddr, &peer_len, &peer_zone, NULL);
++                unsigned char *expected_addr = netutils_get_address(&raop_rtp_mirror->remote_saddr,
++                                                                    &expected_len, &expected_zone, NULL);
++                if (!peer_addr || !expected_addr || peer_len <= 0 || peer_len != expected_len ||
++                    memcmp(peer_addr, expected_addr, (size_t) peer_len) != 0) {
++                    logger_log(raop_rtp_mirror->logger, LOGGER_WARNING,
++                               "raop_rtp_mirror rejecting unauthorized peer connection");
++                    CLOSESOCKET(stream_fd);
++                    stream_fd = -1;
++                    continue;
++                }
++            }
+ 
+             // We're calling recv for a certain amount of data, so we need a timeout
+             struct timeval tv;
+@@ -311,6 +328,7 @@ raop_rtp_mirror_thread(void *arg)
+                 logger_log(raop_rtp_mirror->logger, LOGGER_DEBUG,
+                            "raop_rtp_mirror tcp socket was closed by client (recv returned 0); got %d bytes of 128 byte header",readstart);
+                 FD_CLR(stream_fd, &rfds);
++                CLOSESOCKET(stream_fd);
+                 stream_fd = -1;
+                 continue;
+             } else if (payload == NULL && ret == -1) {
+@@ -323,7 +341,15 @@ raop_rtp_mirror_thread(void *arg)
+             }
+ 
+             /*packet[0:3] contains the payload size */
+-            int payload_size = byteutils_get_int(packet, 0);
++            uint32_t raw_payload_size = byteutils_get_int(packet, 0);
++            if (raw_payload_size > MAX_MIRROR_PAYLOAD_SIZE) {
++                logger_log(raop_rtp_mirror->logger, LOGGER_ERR,
++                           "raop_rtp_mirror rejecting oversized payload_size=%u",
++                           (unsigned int) raw_payload_size);
++                conn_reset = true;
++                break;
++            }
++            int payload_size = (int) raw_payload_size;
+             char packet_description[13] = {0};
+             char *p = packet_description;
+             int n = sizeof(packet_description);
+@@ -366,32 +392,43 @@ raop_rtp_mirror_thread(void *arg)
+ 
+             /* "streaming report" packets have no timestamp in packet[8:15] */
+ 
+-            if (payload == NULL) {
+-                payload = malloc(payload_size);
+-                readstart = 0;
+-            }
++            if (payload_size > 0) {
++                if (payload == NULL) {
++                    payload = malloc((size_t) payload_size);
++                    if (!payload) {
++                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR,
++                                   "raop_rtp_mirror failed to allocate payload (%d bytes)", payload_size);
++                        conn_reset = true;
++                        break;
++                    }
++                    readstart = 0;
++                }
+ 
+-            while ((int) readstart < payload_size) {
+-                // Payload data
+-                unsigned char *pos = payload + readstart;
+-                ret = recv(stream_fd, CAST pos, payload_size - readstart, 0);
+-                if (ret <= 0) break;
+-                readstart = readstart + ret;
+-            }
++                while ((int) readstart < payload_size) {
++                    // Payload data
++                    unsigned char *pos = payload + readstart;
++                    ret = recv(stream_fd, CAST pos, payload_size - readstart, 0);
++                    if (ret <= 0) break;
++                    readstart = readstart + ret;
++                }
+ 
+-            if (ret == 0) {
+-                logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "raop_rtp_mirror tcp socket was closed by client (recv returned 0)");
+-                break;
+-            } else if (ret == -1) {
+-                int sock_err = SOCKET_GET_ERROR();
+-                if (sock_err == SOCKET_ERRORNAME(EAGAIN) || sock_err == SOCKET_ERRORNAME(EWOULDBLOCK)) continue; // Timeouts can happen even if the connection is fine
+-                logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "raop_rtp_mirror error in recv: %d %s", sock_err, SOCKET_ERROR_STRING(sock_err));
+-                if (errno == SOCKET_ERRORNAME(ECONNRESET)) conn_reset = true;
+-                break;
++                if (ret == 0) {
++                    logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "raop_rtp_mirror tcp socket was closed by client (recv returned 0)");
++                    break;
++                } else if (ret == -1) {
++                    int sock_err = SOCKET_GET_ERROR();
++                    if (sock_err == SOCKET_ERRORNAME(EAGAIN) || sock_err == SOCKET_ERRORNAME(EWOULDBLOCK)) continue; // Timeouts can happen even if the connection is fine
++                    logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "raop_rtp_mirror error in recv: %d %s", sock_err, SOCKET_ERROR_STRING(sock_err));
++                    if (sock_err == SOCKET_ERRORNAME(ECONNRESET)) conn_reset = true;
++                    break;
++                }
+             }
+ 
+             switch (packet[4]) {
+             case  0x00:
++                if (payload_size <= 0 || !payload) {
++                    break;
++                }
+                 // Normal video data (VCL NAL)
+ 
+                 // Conveniently, the video data is already stamped with the remote wall clock time,
+@@ -437,18 +474,38 @@ raop_rtp_mirror_thread(void *arg)
+                 }
+ 		
+                 if (prepend_sps_pps) {
+-                    assert(sps_pps);
+-                    payload_out = (unsigned char*) malloc(payload_size + sps_pps_len);
++                    if (!sps_pps || sps_pps_len < 0 || (size_t) sps_pps_len > MAX_MIRROR_PAYLOAD_SIZE) {
++                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "raop_rtp_mirror invalid sps_pps state");
++                        free(sps_pps);
++                        sps_pps = NULL;
++                        sps_pps_len = 0;
++                        prepend_sps_pps = false;
++                        break;
++                    }
++                    payload_out = (unsigned char*) malloc((size_t) payload_size + (size_t) sps_pps_len);
+                     if (!payload_out) {
+-                        printf("Memory allocation failed (payload_out)\n");
+-                        exit(1);
++                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR,
++                                   "raop_rtp_mirror failed to allocate payload_out (%d bytes)",
++                                   payload_size + sps_pps_len);
++                        free(sps_pps);
++                        sps_pps = NULL;
++                        sps_pps_len = 0;
++                        prepend_sps_pps = false;
++                        conn_reset = true;
++                        break;
+                     }
+                     payload_decrypted = payload_out + sps_pps_len;
+-                    memcpy(payload_out, sps_pps, sps_pps_len);
++                    memcpy(payload_out, sps_pps, (size_t) sps_pps_len);
+                     free (sps_pps);
+                     sps_pps = NULL;
+                 } else {
+-                    payload_out = (unsigned char*)  malloc(payload_size);
++                    payload_out = (unsigned char*) malloc((size_t) payload_size);
++                    if (!payload_out) {
++                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR,
++                                   "raop_rtp_mirror failed to allocate payload_out (%d bytes)", payload_size);
++                        conn_reset = true;
++                        break;
++                    }
+                     payload_decrypted = payload_out;
+                 }
+                 // Decrypt data: AES-CTR encryption/decryption  does not change the size of the data
+@@ -460,13 +517,19 @@ raop_rtp_mirror_thread(void *arg)
+                 int nalu_size = 0;
+                 int nalus_count = 0;
+                 while (nalu_size < payload_size) {
+-                    int nc_len = byteutils_get_int_be(payload_decrypted, nalu_size);
+-                    if (nc_len < 0 || nalu_size + 4 > payload_size) {
++                    if (nalu_size > payload_size - 4) {
+                         valid_data = false;
+                         break;
+                     }
++                    uint32_t nc_len_u = byteutils_get_int_be(payload_decrypted, nalu_size);
+                     memcpy(payload_decrypted + nalu_size, nal_start_code, 4);
+                     nalu_size += 4;
++                    if (nc_len_u == 0 || nalu_size >= payload_size ||
++                        nc_len_u > (uint32_t) (payload_size - nalu_size)) {
++                        valid_data = false;
++                        break;
++                    }
++                    int nc_len = (int) nc_len_u;
+                     nalus_count++;
+                     /* first bit of h264 nalu MUST be 0 ("forbidden_zero_bit") */
+                     if (payload_decrypted[nalu_size] & 0x80) {
+@@ -583,13 +646,21 @@ raop_rtp_mirror_thread(void *arg)
+                 }
+                 if (!video_stream_suspended && (packet[6] == 0x56 || packet[6] == 0x5e)) {
+                     video_stream_suspended = true;
+-                    raop_rtp_mirror->callbacks.video_pause(raop_rtp_mirror->callbacks.cls);
++                    if (raop_rtp_mirror->callbacks.video_pause) {
++                        raop_rtp_mirror->callbacks.video_pause(raop_rtp_mirror->callbacks.cls);
++                    }
+                 } else if (video_stream_suspended && (packet[6] == 0x16 || packet[6] == 0x1e)) {
+-                    raop_rtp_mirror->callbacks.video_resume(raop_rtp_mirror->callbacks.cls);
++                    if (raop_rtp_mirror->callbacks.video_resume) {
++                        raop_rtp_mirror->callbacks.video_resume(raop_rtp_mirror->callbacks.cls);
++                    }
+                     video_stream_suspended = false;
+                 }
+ 
+-                assert (raop_rtp_mirror->callbacks.video_set_codec);
++                if (!raop_rtp_mirror->callbacks.video_set_codec) {
++                    logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "raop_rtp_mirror: video_set_codec callback is NULL");
++                    conn_reset = true;
++                    break;
++                }
+                 ntp_timestamp_nal = ntp_timestamp_raw;
+ 
+                 /* these "floats" are in fact integers that fit into unsigned shorts */
+@@ -624,11 +695,23 @@ raop_rtp_mirror_thread(void *arg)
+                     free(sps_pps);
+                     sps_pps = NULL;
+                 }
++                sps_pps_len = 0;
++                prepend_sps_pps = false;
++                if (payload_size < 8 || !payload) {
++                    logger_log(raop_rtp_mirror->logger, LOGGER_ERR,
++                               "raop_rtp_mirror: codec packet payload too short (%d bytes)", payload_size);
++                    break;
++                }
+                 /* test for a H265 VPS/SPS/PPS */
+                 unsigned char hvc1[] = { 0x68, 0x76, 0x63, 0x31 };
+ 
+                 if (!memcmp(payload + 4, hvc1, 4)) {
+                     /* hvc1 HECV detected */
++                    if (payload_size < 0x7a) {
++                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR,
++                                   "raop_rtp_mirror: HEVC codec packet too short (%d bytes)", payload_size);
++                        break;
++                    }
+                     if (codec == VIDEO_CODEC_UNKNOWN) {
+                         codec = VIDEO_CODEC_H265;
+                         h265_video = true;
+@@ -648,53 +731,84 @@ raop_rtp_mirror_thread(void *arg)
+                     unsigned char sps_start_code[] = { 0xa1, 0x00, 0x01, 0x00 };
+                     unsigned char pps_start_code[] = { 0xa2, 0x00, 0x01, 0x00 };
+ 
+-                    unsigned char * ptr = payload + 0x75;
+- 
+-                    if (memcmp(ptr, vps_start_code, 4)) {
++                    size_t off = 0x75;
++                    size_t plen = (size_t) payload_size;
++                    unsigned char *ptr = payload + off;
++
++                    if (plen - off < 5 || memcmp(ptr, vps_start_code, 4)) {
+                         logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "non-conforming HEVC VPS/SPS/PPS payload (VPS)");
+-                        raop_rtp_mirror->callbacks.video_pause(raop_rtp_mirror->callbacks.cls);
++                        if (raop_rtp_mirror->callbacks.video_pause) {
++                            raop_rtp_mirror->callbacks.video_pause(raop_rtp_mirror->callbacks.cls);
++                        }
+                         break;
+                     }
+-                    short vps_size = byteutils_get_short_be(ptr, 3);
+-                    ptr += 5;
+-                    unsigned char *vps = ptr;
++                    uint16_t vps_size = byteutils_get_short_be(ptr, 3);
++                    off += 5;
++                    if (vps_size > plen - off) {
++                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "HEVC VPS size %u exceeds remaining %zu",
++                                   (unsigned int) vps_size, plen - off);
++                        break;
++                    }
++                    unsigned char *vps = payload + off;
+                     if (logger_debug) {
+                         char *str = utils_data_to_string(vps, vps_size, 16);
+-                        logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "h265 vps size %d\n%s",vps_size, str);
++                        logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "h265 vps size %u\n%s", (unsigned int) vps_size, str);
+                         free(str);
+                     }
+-                    ptr += vps_size;
+-                    if (memcmp(ptr, sps_start_code, 4)) {
++                    off += vps_size;
++                    ptr = payload + off;
++                    if (plen - off < 5 || memcmp(ptr, sps_start_code, 4)) {
+                         logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "non-conforming HEVC VPS/SPS/PPS payload (SPS)");
+-                        raop_rtp_mirror->callbacks.video_pause(raop_rtp_mirror->callbacks.cls);
++                        if (raop_rtp_mirror->callbacks.video_pause) {
++                            raop_rtp_mirror->callbacks.video_pause(raop_rtp_mirror->callbacks.cls);
++                        }
++                        break;
++                    }
++                    uint16_t sps_size = byteutils_get_short_be(ptr, 3);
++                    off += 5;
++                    if (sps_size > plen - off) {
++                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "HEVC SPS size %u exceeds remaining %zu",
++                                   (unsigned int) sps_size, plen - off);
+                         break;
+                     }
+-                    short sps_size = byteutils_get_short_be(ptr, 3);
+-                    ptr += 5;
+-                    unsigned char *sps = ptr;
++                    unsigned char *sps = payload + off;
+                     if (logger_debug) {
+                         char *str = utils_data_to_string(sps, sps_size, 16);
+-                        logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "h265 sps size %d\n%s",vps_size, str);
++                        logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "h265 sps size %u\n%s", (unsigned int) sps_size, str);
+                         free(str);
+                     }
+-                    ptr += sps_size;
+-                    if (memcmp(ptr, pps_start_code, 4)) {
+-                       logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "non-conforming HEVC VPS/SPS/PPS payload (PPS)");			
+-                        raop_rtp_mirror->callbacks.video_pause(raop_rtp_mirror->callbacks.cls);
++                    off += sps_size;
++                    ptr = payload + off;
++                    if (plen - off < 5 || memcmp(ptr, pps_start_code, 4)) {
++                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "non-conforming HEVC VPS/SPS/PPS payload (PPS)");
++                        if (raop_rtp_mirror->callbacks.video_pause) {
++                            raop_rtp_mirror->callbacks.video_pause(raop_rtp_mirror->callbacks.cls);
++                        }
++                        break;
++                    }
++                    uint16_t pps_size = byteutils_get_short_be(ptr, 3);
++                    off += 5;
++                    if (pps_size > plen - off) {
++                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "HEVC PPS size %u exceeds remaining %zu",
++                                   (unsigned int) pps_size, plen - off);
+                         break;
+                     }
+-                    short pps_size = byteutils_get_short_be(ptr, 3);
+-                    ptr += 5;
+-                    unsigned char *pps = ptr;
++                    unsigned char *pps = payload + off;
+                     if (logger_debug) {
+                         char *str = utils_data_to_string(pps, pps_size, 16);
+-                        logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "h265 pps size %d\n%s",pps_size, str);
++                        logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "h265 pps size %u\n%s", (unsigned int) pps_size, str);
+                         free(str);
+                     }
+ 
+-                    sps_pps_len = vps_size + sps_size + pps_size + 12;
+-                    sps_pps = (unsigned char*) malloc(sps_pps_len);
+-                    assert(sps_pps);
++                    size_t total_len = (size_t) vps_size + (size_t) sps_size + (size_t) pps_size + 12;
++                    sps_pps = (unsigned char*) malloc(total_len);
++                    if (!sps_pps) {
++                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR,
++                                   "raop_rtp_mirror failed to allocate HEVC sps_pps (%zu bytes)", total_len);
++                        conn_reset = true;
++                        break;
++                    }
++                    sps_pps_len = (int) total_len;
+                     ptr = sps_pps;
+                     memcpy(ptr, nal_start_code, 4);
+                     ptr += 4;
+@@ -708,6 +822,11 @@ raop_rtp_mirror_thread(void *arg)
+                     ptr += 4;
+                     memcpy(ptr, pps, pps_size);
+                 } else {
++                    if (payload_size < 11) {
++                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR,
++                                   "raop_rtp_mirror: H264 SPS+PPS packet too short (%d bytes)", payload_size);
++                        break;
++                    }
+                     if (codec == VIDEO_CODEC_UNKNOWN) {
+                         codec = VIDEO_CODEC_H264;
+                         h265_video = false;
+@@ -723,9 +842,21 @@ raop_rtp_mirror_thread(void *arg)
+                         conn_reset = true;
+                         break;
+                     }
+-                    short sps_size = byteutils_get_short_be(payload,6);
++                    uint16_t sps_size = byteutils_get_short_be(payload, 6);
++                    if ((size_t) sps_size > (size_t) payload_size - 11) {
++                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR,
++                                   "raop_rtp_mirror: H264 sps_size %u exceeds payload (%d bytes)",
++                                   (unsigned int) sps_size, payload_size);
++                        break;
++                    }
+                     unsigned char *sequence_parameter_set = payload + 8;
+-                    short pps_size = byteutils_get_short_be(payload, sps_size + 9);
++                    uint16_t pps_size = byteutils_get_short_be(payload, (int) sps_size + 9);
++                    if ((size_t) pps_size > (size_t) payload_size - 11 - (size_t) sps_size) {
++                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR,
++                                   "raop_rtp_mirror: H264 pps_size %u exceeds remaining payload (%zu bytes)",
++                                   (unsigned int) pps_size, (size_t) payload_size - 11 - (size_t) sps_size);
++                        break;
++                    }
+                     unsigned char *picture_parameter_set = payload + sps_size + 11;
+                     int data_size = 6;
+                     if (logger_debug) {
+@@ -734,28 +865,32 @@ raop_rtp_mirror_thread(void *arg)
+                         logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "raop_rtp_mirror h264 SPS+PPS header:\n%s", str);
+                         free(str);
+                         str = utils_data_to_string(sequence_parameter_set, sps_size,16);
+-                        logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "raop_rtp_mirror SPS NAL size = %d",  sps_size);		
++                        logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "raop_rtp_mirror SPS NAL size = %u", (unsigned int) sps_size);		
+                         logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "raop_rtp_mirror h264 Sequence Parameter Set:\n%s", str);
+                         free(str);
+                         str = utils_data_to_string(picture_parameter_set, pps_size, 16);
+-                        logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "raop_rtp_mirror PPS NAL size = %d", pps_size);
++                        logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "raop_rtp_mirror PPS NAL size = %u", (unsigned int) pps_size);
+                         logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "raop_rtp_mirror h264 Picture Parameter Set:\n%s", str);
+                         free(str);
+                     }
+-                    data_size = payload_size - sps_size - pps_size - 11; 
++                    data_size = payload_size - (int) sps_size - (int) pps_size - 11;
+                     if (data_size > 0 && logger_debug) {
+                         char *str = utils_data_to_string (picture_parameter_set + pps_size, data_size, 16);
+                         logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "remainder size = %d", data_size);
+                         logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "remainder of SPS+PPS packet:\n%s", str);
+                         free(str);
+-                    } else if (data_size < 0) {
+-                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR, " pps_sps error: packet remainder size = %d < 0", data_size);
+                     }
+ 
+                     // Copy the sps and pps into a buffer to prepend to the next NAL unit.
+-                    sps_pps_len = sps_size + pps_size + 8;
+-                    sps_pps = (unsigned char*) malloc(sps_pps_len);
+-                    assert(sps_pps);
++                    size_t total_len = (size_t) sps_size + (size_t) pps_size + 8;
++                    sps_pps = (unsigned char*) malloc(total_len);
++                    if (!sps_pps) {
++                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR,
++                                   "raop_rtp_mirror failed to allocate H264 sps_pps (%zu bytes)", total_len);
++                        conn_reset = true;
++                        break;
++                    }
++                    sps_pps_len = (int) total_len;
+                     memcpy(sps_pps, nal_start_code, 4);
+                     memcpy(sps_pps + 4, sequence_parameter_set, sps_size);
+                     memcpy(sps_pps + sps_size + 4, nal_start_code, 4); 
+@@ -804,15 +939,20 @@ raop_rtp_mirror_thread(void *arg)
+                         free(str);
+                         }
+                     }
+-                    if (plist_size) {
++                    if (plist_size && payload) {
+                         char *plist_xml = NULL;
+                         uint32_t plist_len = 0;
+                         plist_t root_node = NULL;
+                         plist_from_bin((char *) payload, plist_size, &root_node);
+-                        if (raop_rtp_mirror->show_client_FPS_data) {
+-                            plist_to_xml(root_node, &plist_xml, &plist_len);
+-                            logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "%s", plist_xml);
+-                            free(plist_xml);
++                        if (root_node) {
++                            if (raop_rtp_mirror->show_client_FPS_data) {
++                                plist_to_xml(root_node, &plist_xml, &plist_len);
++                                if (plist_xml) {
++                                    logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "%s", plist_xml);
++                                    free(plist_xml);
++                                }
++                            }
++                            plist_free(root_node);
+                         }
+                     }
+                 }
+@@ -853,7 +993,9 @@ raop_rtp_mirror_thread(void *arg)
+     if (unsupported_codec) {
+         CLOSESOCKET(raop_rtp_mirror->mirror_data_sock);
+         raop_rtp_mirror_stop(raop_rtp_mirror);
+-        raop_rtp_mirror->callbacks.video_reset(raop_rtp_mirror->callbacks.cls, RESET_TYPE_RTP_SHUTDOWN);
++        if (raop_rtp_mirror->callbacks.video_reset) {
++            raop_rtp_mirror->callbacks.video_reset(raop_rtp_mirror->callbacks.cls, RESET_TYPE_RTP_SHUTDOWN);
++        }
+     }
+ 
+     return 0;

@@ -1,0 +1,32 @@
+--- a/lib/raop.h
++++ b/lib/raop.h
+@@ -81,7 +81,15 @@
+   
+   
+     /* Optional but recommended callback functions (probably not optional, check this)*/
+-    void  (*conn_init)(void *cls);
++    /* EaseBeam patch 0005 (M8 P-C, plan I-1): carry the connection peer
++     * address into conn_init. Upstream 1.73.6 receives local/remote sockaddr
++     * bytes from httpd at accept time (httpd_add_connection) and keeps them in
++     * raop_conn_t.remote, but drops them before invoking this callback, so the
++     * embedding glue has no peer-identity channel for its "connecting" UI
++     * state. remote/remotelen describe the connection-owned bytes (raw
++     * IPv4/IPv6, v4-mapped already normalized by netutils_get_address) and are
++     * only valid for the duration of the call. */
++    void  (*conn_init)(void *cls, const unsigned char *remote, int remotelen);
+     void  (*conn_destroy)(void *cls);
+     void  (*conn_teardown)(void *cls, bool *teardown_96, bool *teardown_110 );
+     void  (*audio_flush)(void *cls);
+--- a/lib/raop.c
++++ b/lib/raop.c
+@@ -180,7 +180,9 @@
+     conn->have_active_remote = false;
+     
+     if (raop->callbacks.conn_init) {
+-        raop->callbacks.conn_init(raop->callbacks.cls);
++        /* EaseBeam patch 0005 (M8 P-C): forward the accept-time peer address
++         * bytes to the glue callback (signature extension, see lib/raop.h). */
++        raop->callbacks.conn_init(raop->callbacks.cls, conn->remote, conn->remotelen);
+     }
+ 
+     return conn;
