@@ -77,7 +77,7 @@ public final class DiagLog {
         sb.append("ABIs: ").append(joinAbis()).append('\n');
         sb.append("AndroidSDK: ").append(Build.VERSION.SDK_INT).append('\n');
         sb.append("AudioDecoders: ac3, eac3, dts, truehd, mlp, opus, flac, mp1, mp2, alac, vorbis, aac, wmav1, wmav2, wmapro, wmalossless, ape, wavpack, tta, amrnb, amrwb, adpcm_ima_wav, adpcm_ms, pcm_s16be, pcm_s24be, pcm_s32be, pcm_u8, pcm_mulaw, pcm_alaw, pcm_dvd, pcm_bluray\n");
-        sb.append("Demuxers: matroska, mov, mpegts, mpegps, avi, flv, ogg, flac, wav, mp3, asf, ape\n");
+        sb.append("Demuxers: matroska, mov, mpegts, mpegps, avi, flv, ogg, flac, wav, mp3, asf, ape, wv, tta, amr\n");
         sb.append("Note: native EaseBeamCodec logs are captured by host app log export or `adb logcat -s EaseBeamCodec`.\n");
 
         synchronized (LOCK) {

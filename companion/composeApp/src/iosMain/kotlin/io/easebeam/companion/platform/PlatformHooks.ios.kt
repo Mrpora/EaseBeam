@@ -50,7 +50,7 @@ actual fun exportDiagLog(extraSummary: String): Result<String> = runCatching {
     val report = buildString {
         appendLine("=== EaseBeam Companion iOS Diagnostic Log ===")
         appendLine("ExportedAtEpochSec: $epoch")
-        appendLine("App: io.easebeam.companion v1.1.0")
+        appendLine("App: io.easebeam.companion v1.1.1")
         appendLine("Device: ${dev.model} (${dev.name})")
         appendLine("OS: ${dev.systemName} ${dev.systemVersion}")
         appendLine("Privacy: local-only, redacted URLs/credentials/tokens/PINs; no automatic upload.")

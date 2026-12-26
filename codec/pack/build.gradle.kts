@@ -11,9 +11,15 @@ android {
         applicationId = "io.easebeam.codec"
         minSdk = 21
         targetSdk = 28
-        versionCode = 2
-        versionName = "1.1.0-ffmpeg4.4.5-lgpl"
-        ndk { abiFilters += listOf("armeabi-v7a", "x86") }
+        versionCode = 3
+        versionName = "1.1.1-ffmpeg4.4.5-lgpl"
+        // 按 codec/out/ 实际编译出的 ABI 动态纳入（支持全四架构：arm64-v8a / armeabi-v7a / x86 / x86_64）
+        val supportedAbis = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+        val outDir = file("../out")
+        val builtAbis = supportedAbis.filter { abi ->
+            file("$outDir/$abi/libeasebeam_codec.so").isFile
+        }
+        ndk { abiFilters += if (builtAbis.isNotEmpty()) builtAbis else listOf("armeabi-v7a", "x86") }
     }
 
     compileOptions {

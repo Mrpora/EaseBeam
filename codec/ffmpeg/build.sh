@@ -114,7 +114,7 @@ build_abi() {
     --disable-gpl --disable-nonfree --disable-everything \
     --enable-encoder=aac \
     --enable-decoder='dca,ac3,eac3,mlp,truehd,aac,alac,flac,opus,vorbis,mp3,mp2,mp1,wmav1,wmav2,wmapro,wmalossless,ape,wavpack,tta,amrnb,amrwb,adpcm_ima_wav,adpcm_ms,pcm_s16le,pcm_s24le,pcm_s32le,pcm_f32le,pcm_s16be,pcm_s24be,pcm_s32be,pcm_u8,pcm_mulaw,pcm_alaw,pcm_dvd,pcm_bluray' \
-    --enable-demuxer='matroska,mov,mpegts,mpegps,avi,flv,ogg,flac,wav,mp3,asf,ape' \
+    --enable-demuxer='matroska,mov,mpegts,mpegps,avi,flv,ogg,flac,wav,mp3,asf,ape,wv,tta,amr' \
     --enable-muxer=matroska \
     --enable-parser='aac,aac_latm,ac3,dca,mlp,mpegaudio,flac,opus,vorbis' \
     --disable-iconv --disable-xlib --disable-sdl2)

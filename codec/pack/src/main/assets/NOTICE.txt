@@ -2,9 +2,14 @@ EaseBeam Codec Pack (io.easebeam.codec)
 =======================================
 Author: Mr.Pora (mrpora@163.com) · Agent 开发工程师 / Vibe Coding 深度用户
 GitHub: https://github.com/Mrpora
-Version: 1.1.0-ffmpeg4.4.5-lgpl
+Version: 1.1.1-ffmpeg4.4.5-lgpl
 
 Changelog:
+  v1.1.1-ffmpeg4.4.5-lgpl
+  - 新增通用容器与纯音频转封装桥（remuxToMkv），配合主应用支持 AVI / ASF / WMV / WMA / APE / WavPack / TTA
+  - 动态识别 codec/out/ 已编译的全部架构（arm64-v8a / armeabi-v7a / x86 / x86_64）
+  - 修复了一些问题
+
   v1.1.0-ffmpeg4.4.5-lgpl
   - 新增 arm64-v8a / x86_64 架构构建脚本支持
   - 新增 WMA / APE / WavPack / TTA / AMR / ADPCM / PCM 等音频解码与常见封装解复用源码支持

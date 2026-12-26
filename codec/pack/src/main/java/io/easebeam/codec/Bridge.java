@@ -42,6 +42,14 @@ public final class Bridge {
      */
     public static native int transcodeWithToken(int inPort, int outPort, String token);
 
+    /**
+     * 通用容器 / 纯音频转封装桥（支持 AVI / ASF / WMV / WMA / APE / WavPack / TTA / FLV 等
+     * ExoPlayer 无法原生解复用的格式；自动探测输入格式并输出流式 Matroska）。
+     * 视频存在时原样直通，音频解码后重编码为 48k 立体声 AAC；纯音频文件输出仅含音轨的 MKV。
+     * @return 0 成功；负值错误码。
+     */
+    public static native int remuxToMkv(int inPort, int outPort, String token);
+
     /** 请求停止当前 transcode 会话（线程安全）。 */
     public static native void stop();
 

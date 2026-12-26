@@ -30,5 +30,7 @@ data class LanEntry(
 
     val isMarkdown: Boolean get() = !isDir && VideoTypes.isMarkdown(name)
 
+    val isPdf: Boolean get() = !isDir && VideoTypes.isPdf(name)
+
     val isText: Boolean get() = !isDir && VideoTypes.isText(name)
 }

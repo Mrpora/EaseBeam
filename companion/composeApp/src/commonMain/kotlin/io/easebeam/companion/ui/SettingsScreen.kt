@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,9 +34,11 @@ import androidx.compose.ui.unit.dp
 import io.easebeam.companion.contract.InstallerEntryPoint
 import io.easebeam.companion.contract.RemoteMode
 import io.easebeam.companion.contract.ThemeMode
+import io.easebeam.companion.network.UpdateChecker
 import io.easebeam.companion.platform.AppLog
 import io.easebeam.companion.platform.exportDiagLog
 import io.easebeam.companion.state.CompanionUiState
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(
@@ -212,13 +215,84 @@ fun SettingsScreen(
             }
 
             val uriHandler = LocalUriHandler.current
+            val scope = rememberCoroutineScope()
+            var mirrorDraft by remember { mutableStateOf(UpdateChecker.DEFAULT_MIRROR_PREFIX) }
+            var checkingUpdate by remember { mutableStateOf(false) }
+            var updateMsg by remember { mutableStateOf<String?>(null) }
+            var updateUrl by remember { mutableStateOf<String?>(null) }
+
             Surface(
                 color = palette.surface,
                 shape = RoundedCornerShape(20.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("关于 · v1.1.0", style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
+                    Text("检查更新", style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
+                    Text(
+                        "仅在手动点击时请求 GitHub Releases（主源失败自动切换备用国内镜像）。电视端保持零外联，建议在此统一查看新版本。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.textSecondary,
+                    )
+                    OutlinedTextField(
+                        value = mirrorDraft,
+                        onValueChange = { mirrorDraft = it.trim() },
+                        label = { Text("备用国内镜像前缀（HTTPS）") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Button(
+                            enabled = !checkingUpdate,
+                            onClick = {
+                                checkingUpdate = true
+                                updateMsg = "正在检查 GitHub 最新版本…"
+                                updateUrl = null
+                                scope.launch {
+                                    val checker = UpdateChecker()
+                                    val res = checker.checkLatest(UpdateChecker.CURRENT_VERSION, mirrorDraft)
+                                    checkingUpdate = false
+                                    res.onSuccess { r ->
+                                        val via = if (r.usedMirror) "（通过备用镜像）" else ""
+                                        if (r.hasUpdate) {
+                                            updateMsg = "发现新版本 ${r.latest.tagName}$via，当前 v${r.currentVersion}"
+                                            updateUrl = r.latest.htmlUrl.ifBlank { UpdateChecker.RELEASES_PAGE_URL }
+                                        } else {
+                                            updateMsg = "已是最新版本 v${r.currentVersion}$via"
+                                            updateUrl = null
+                                        }
+                                    }.onFailure { err ->
+                                        updateMsg = "检查失败：${err.message ?: err::class.simpleName}（可点击下方手动打开）"
+                                        updateUrl = UpdateChecker.RELEASES_PAGE_URL
+                                    }
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = palette.accent),
+                            shape = RoundedCornerShape(12.dp),
+                        ) { Text(if (checkingUpdate) "检查中…" else "检查更新") }
+                        updateUrl?.let { target ->
+                            Text(
+                                "打开发布页",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = palette.accentReadable,
+                                modifier = Modifier.clickable {
+                                    runCatching { uriHandler.openUri(target) }
+                                },
+                            )
+                        }
+                    }
+                    updateMsg?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
+                    }
+                }
+            }
+
+            Surface(
+                color = palette.surface,
+                shape = RoundedCornerShape(20.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("关于 · v1.1.1", style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
                     Text(
                         "作者：Mr.Pora（mrpora@163.com）\nAgent 开发工程师 / Vibe Coding 深度用户",
                         style = MaterialTheme.typography.bodySmall,
@@ -235,7 +309,7 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(2.dp))
                     Text("版本更新记录", style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
                     Text(
-                        "v1.1.0\n• 新增本地脱敏诊断日志导出（支持系统分享）\n• 修复了一些问题\n\nv1.0.0\n• 局域网设备探测与 companion-v1 加密配对\n• 应用内方向盘/触控板遥控与文本输入\n• 网络资源与直播源一键配置推送\n• 手机 / 折叠屏 / 平板 / iPad 多形态自适应\n• direct 变体无线 ADB 安装助手\n• 修复了一些问题",
+                        "v1.1.1\n• 新增手动检查更新（GitHub 官方源 + 备用国内镜像）\n• 修复了一些问题\n\nv1.1.0\n• 新增本地脱敏诊断日志导出（支持系统分享）\n• 修复了一些问题\n\nv1.0.0\n• 局域网设备探测与 companion-v1 加密配对\n• 应用内方向盘/触控板遥控与文本输入\n• 网络资源与直播源一键配置推送\n• 手机 / 折叠屏 / 平板 / iPad 多形态自适应\n• direct 变体无线 ADB 安装助手\n• 修复了一些问题",
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.textSecondary,
                     )

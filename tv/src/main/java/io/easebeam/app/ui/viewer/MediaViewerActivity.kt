@@ -6,7 +6,9 @@ import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.pdf.PdfRenderer
 import android.os.Bundle
+import android.os.ParcelFileDescriptor
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.BackgroundColorSpan
@@ -40,6 +42,8 @@ import io.easebeam.app.ui.dp
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
 import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
@@ -56,7 +60,7 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 class MediaViewerActivity : Activity() {
 
-    enum class Mode { IMAGE, TEXT, MARKDOWN }
+    enum class Mode { IMAGE, TEXT, MARKDOWN, PDF }
 
     data class Item(
         val title: String,
@@ -84,6 +88,11 @@ class MediaViewerActivity : Activity() {
     private var currentIndex: Int = 0
     private var zoomed: Boolean = false
     private var currentBitmap: Bitmap? = null
+    private var pdfRenderer: PdfRenderer? = null
+    private var pdfFd: ParcelFileDescriptor? = null
+    private var pdfFile: File? = null
+    private var pdfPageIndex: Int = 0
+    private var pdfPageCount: Int = 0
     private val loadGen = AtomicInteger(0)
 
     @Volatile
@@ -111,7 +120,19 @@ class MediaViewerActivity : Activity() {
         imageView.setImageDrawable(null)
         currentBitmap?.let { if (!it.isRecycled) it.recycle() }
         currentBitmap = null
+        closePdf()
         super.onDestroy()
+    }
+
+    private fun closePdf() {
+        runCatching { pdfRenderer?.close() }
+        pdfRenderer = null
+        runCatching { pdfFd?.close() }
+        pdfFd = null
+        pdfFile?.let { runCatching { it.delete() } }
+        pdfFile = null
+        pdfPageIndex = 0
+        pdfPageCount = 0
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
@@ -125,6 +146,9 @@ class MediaViewerActivity : Activity() {
             KeyEvent.KEYCODE_DPAD_LEFT -> if (req?.mode == Mode.IMAGE && req.items.size > 1) {
                 stepImage(-1)
                 return true
+            } else if (req?.mode == Mode.PDF) {
+                stepPdfPage(-1)
+                return true
             } else if (req?.mode != Mode.IMAGE) {
                 scrollByPage(-1)
                 return true
@@ -132,19 +156,28 @@ class MediaViewerActivity : Activity() {
             KeyEvent.KEYCODE_DPAD_RIGHT -> if (req?.mode == Mode.IMAGE && req.items.size > 1) {
                 stepImage(1)
                 return true
+            } else if (req?.mode == Mode.PDF) {
+                stepPdfPage(1)
+                return true
             } else if (req?.mode != Mode.IMAGE) {
                 scrollByPage(1)
                 return true
             }
-            KeyEvent.KEYCODE_PAGE_UP -> if (req?.mode != Mode.IMAGE) {
+            KeyEvent.KEYCODE_PAGE_UP -> if (req?.mode == Mode.PDF) {
+                stepPdfPage(-1)
+                return true
+            } else if (req?.mode != Mode.IMAGE) {
                 scrollByPage(-1)
                 return true
             }
-            KeyEvent.KEYCODE_PAGE_DOWN -> if (req?.mode != Mode.IMAGE) {
+            KeyEvent.KEYCODE_PAGE_DOWN -> if (req?.mode == Mode.PDF) {
+                stepPdfPage(1)
+                return true
+            } else if (req?.mode != Mode.IMAGE) {
                 scrollByPage(1)
                 return true
             }
-            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> if (req?.mode == Mode.IMAGE) {
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> if (req?.mode == Mode.IMAGE || req?.mode == Mode.PDF) {
                 toggleImageZoom()
                 return true
             }
@@ -163,7 +196,7 @@ class MediaViewerActivity : Activity() {
 
         imageView = ImageView(this).apply {
             scaleType = ImageView.ScaleType.FIT_CENTER
-            visibility = if (mode == Mode.IMAGE) View.VISIBLE else View.GONE
+            visibility = if (mode == Mode.IMAGE || mode == Mode.PDF) View.VISIBLE else View.GONE
         }
         root.addView(imageView, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -175,7 +208,7 @@ class MediaViewerActivity : Activity() {
             setPadding(marginH, dp(88), marginH, dp(64))
         }
         docScroll = ScrollView(this).apply {
-            visibility = if (mode == Mode.IMAGE) View.GONE else View.VISIBLE
+            visibility = if (mode == Mode.IMAGE || mode == Mode.PDF) View.GONE else View.VISIBLE
             isVerticalScrollBarEnabled = true
             isFocusable = true
             addView(docContent, FrameLayout.LayoutParams(
@@ -211,7 +244,11 @@ class MediaViewerActivity : Activity() {
         hintView = TextView(this, null, 0, R.style.M3Text_Caption).apply {
             setTextColor(ContextCompat.getColor(this@MediaViewerActivity, R.color.m3_text_tertiary))
             text = getString(
-                if (mode == Mode.IMAGE) R.string.m3_viewer_hint_image else R.string.m3_viewer_hint_doc,
+                when (mode) {
+                    Mode.IMAGE -> R.string.m3_viewer_hint_image
+                    Mode.PDF -> R.string.m3_viewer_hint_pdf
+                    Mode.TEXT, Mode.MARKDOWN -> R.string.m3_viewer_hint_doc
+                },
             )
             maxLines = 1
         }
@@ -267,7 +304,7 @@ class MediaViewerActivity : Activity() {
         counterView.text = if (req.items.size > 1) "${currentIndex + 1} / ${req.items.size}" else ""
         statusView.text = getString(R.string.m3_viewer_loading)
         statusView.visibility = View.VISIBLE
-        if (req.mode != Mode.IMAGE) {
+        if (req.mode != Mode.IMAGE && req.mode != Mode.PDF) {
             docContent.removeAllViews()
             docScroll.scrollTo(0, 0)
         }
@@ -288,6 +325,45 @@ class MediaViewerActivity : Activity() {
                                 return@runOnUiThread
                             }
                             showImage(bmp)
+                        }
+                    }
+                    Mode.PDF -> {
+                        val tmp = File(cacheDir, "viewer_pdf_$gen.pdf")
+                        val okSize = downloadToFile(item.uri, tmp, MAX_PDF_BYTES)
+                        if (!okSize) {
+                            runCatching { tmp.delete() }
+                            runOnUiThread {
+                                if (destroyed || gen != loadGen.get()) return@runOnUiThread
+                                statusView.text = getString(R.string.m3_viewer_pdf_too_large)
+                                statusView.visibility = View.VISIBLE
+                            }
+                            return@Thread
+                        }
+                        val fd = ParcelFileDescriptor.open(tmp, ParcelFileDescriptor.MODE_READ_ONLY)
+                        val renderer = PdfRenderer(fd)
+                        if (renderer.pageCount <= 0) {
+                            runCatching { renderer.close() }
+                            runCatching { fd.close() }
+                            runCatching { tmp.delete() }
+                            throw IllegalStateException("empty PDF")
+                        }
+                        val pageBmp = renderPdfPage(renderer, 0, minOf(maxW, 1440))
+                        runOnUiThread {
+                            if (destroyed || gen != loadGen.get()) {
+                                pageBmp.recycle()
+                                runCatching { renderer.close() }
+                                runCatching { fd.close() }
+                                runCatching { tmp.delete() }
+                                return@runOnUiThread
+                            }
+                            closePdf()
+                            pdfFile = tmp
+                            pdfFd = fd
+                            pdfRenderer = renderer
+                            pdfPageIndex = 0
+                            pdfPageCount = renderer.pageCount
+                            counterView.text = "1 / $pdfPageCount"
+                            showImage(pageBmp)
                         }
                     }
                     Mode.TEXT, Mode.MARKDOWN -> {
@@ -563,6 +639,83 @@ class MediaViewerActivity : Activity() {
             bottomMargin = dp(bottomMarginDp)
         }
 
+    private fun stepPdfPage(delta: Int) {
+        val renderer = pdfRenderer ?: return
+        if (pdfPageCount <= 1) return
+        val next = (pdfPageIndex + delta).coerceIn(0, pdfPageCount - 1)
+        if (next == pdfPageIndex) return
+        pdfPageIndex = next
+        zoomed = false
+        imageView.scaleX = 1f
+        imageView.scaleY = 1f
+        val ff = FormFactors.from(resources)
+        val targetW = minOf(dp(ff.screenWidthDp).coerceAtLeast(1080), 1440)
+        val bmp = try {
+            renderPdfPage(renderer, next, targetW)
+        } catch (t: Throwable) {
+            Log.w(TAG, "pdf page render failed: ${t.javaClass.simpleName}")
+            return
+        }
+        counterView.text = "${next + 1} / $pdfPageCount"
+        showImage(bmp)
+    }
+
+    private fun renderPdfPage(renderer: PdfRenderer, index: Int, maxW: Int): Bitmap {
+        renderer.openPage(index).use { page ->
+            val scale = (maxW.toFloat() / page.width.coerceAtLeast(1)).coerceIn(0.5f, 3.0f)
+            val bmpW = (page.width * scale).toInt().coerceIn(1, 1440)
+            val bmpH = (page.height * scale).toInt().coerceIn(1, 2160)
+            val bmp = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.ARGB_8888)
+            bmp.eraseColor(Color.WHITE)
+            page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+            return bmp
+        }
+    }
+
+    private fun downloadToFile(uri: String, dest: File, maxBytes: Long): Boolean {
+        val lower = uri.trim().lowercase()
+        val stream: InputStream
+        val closer: () -> Unit
+        if (lower.startsWith("http://") || lower.startsWith("https://")) {
+            if (!DlnaBrowser.isAllowedDlnaMediaUrl(uri)) throw SecurityException("disallowed viewer url")
+            val req = okhttp3.Request.Builder()
+                .url(uri)
+                .header("User-Agent", ExoPlayerPort.SPOOFED_USER_AGENT)
+                .build()
+            val resp = httpClient.newCall(req).execute()
+            if (!resp.isSuccessful) {
+                resp.close()
+                throw IllegalStateException("HTTP ${resp.code}")
+            }
+            val body = resp.body ?: run {
+                resp.close()
+                throw IllegalStateException("empty body")
+            }
+            stream = body.byteStream()
+            closer = { resp.close() }
+        } else {
+            val lanStream = LanPlaybackWiring.openStream(applicationContext, uri, 0L)
+            stream = lanStream
+            closer = { lanStream.close() }
+        }
+        try {
+            FileOutputStream(dest).use { out ->
+                val buf = ByteArray(32 * 1024)
+                var total = 0L
+                while (true) {
+                    val n = stream.read(buf)
+                    if (n < 0) break
+                    total += n
+                    if (total > maxBytes) return false
+                    out.write(buf, 0, n)
+                }
+            }
+            return true
+        } finally {
+            runCatching { closer.invoke() }
+        }
+    }
+
     private fun readBytes(uri: String, maxBytes: Int): Pair<ByteArray, Boolean> {
         val lower = uri.trim().lowercase()
         val stream: InputStream
@@ -623,6 +776,7 @@ class MediaViewerActivity : Activity() {
         private const val TAG = "MediaViewer"
         private const val MAX_IMAGE_BYTES = 16 * 1024 * 1024
         private const val MAX_TEXT_BYTES = 1 * 1024 * 1024
+        private const val MAX_PDF_BYTES = 50L * 1024 * 1024
 
         @Volatile
         var pendingRequest: Request? = null

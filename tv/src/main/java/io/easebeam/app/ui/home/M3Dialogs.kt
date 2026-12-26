@@ -1147,8 +1147,8 @@ object M3Dialogs {
         content.addView(exportLogRow)
 
         val versionName = runCatching {
-            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.1.0"
-        }.getOrDefault("1.1.0")
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.1.1"
+        }.getOrDefault("1.1.1")
         val aboutRow = settingsRow(ctx, ctx.getString(R.string.m3_dlg_about), rowValue(ctx).apply {
             text = "v$versionName"
         }) {

@@ -183,6 +183,45 @@ class ExoPlayerPort(context: Context) : PlayerPort {
     /** 已尝试过兜底（一次性闸：失败后不再反复切换，错误照常上抛）。 */
     private var compatTried = false
 
+    /** 通用容器/纯音频外置解码包转封装桥（AVI / ASF / WMV / WMA / APE / WavPack / TTA 等）。 */
+    @Volatile
+    private var remuxSession: io.easebeam.app.compat.CodecPackRemuxSession? = null
+    private var remuxTried = false
+
+    private fun stopRemuxSession() {
+        val old = remuxSession
+        remuxSession = null
+        if (old != null) runCatching { old.close() }
+    }
+
+    private fun tryStartRemux(
+        uri: String,
+        headers: Map<String, String>,
+        subtitles: List<SubtitleSpec>,
+        p: ExoPlayer,
+    ): Boolean {
+        if (remuxTried) return false
+        val pack = io.easebeam.app.codec.CodecPackSession.load(appContext) ?: return false
+        if (!pack.supportsRemuxToMkv) return false
+        remuxTried = true
+        return try {
+            stopRemuxSession()
+            val sess = io.easebeam.app.compat.CodecPackRemuxSession.open(appContext, pack, uri, headers)
+            remuxSession = sess
+            Log.i(TAG, "remux handoff started: uri=${UrlRedactor.redact(uri)}")
+            val src = buildMediaSource(sess.playbackUrl, "video/x-matroska", subtitles, emptyMap(), compatAllowed = false)
+            p.setMediaSource(src)
+            p.prepare()
+            p.playWhenReady = true
+            startPollingLocked()
+            true
+        } catch (t: Throwable) {
+            Log.w(TAG, "remux handoff failed: ${t.javaClass.simpleName}: ${t.message}")
+            stopRemuxSession()
+            false
+        }
+    }
+
     private val appContext: Context = context.applicationContext
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -577,6 +616,16 @@ class ExoPlayerPort(context: Context) : PlayerPort {
         val active = gen == playGeneration.get()
         val uri = lastPlayUri.orEmpty()
         val errorCode = error.errorCode
+        // ExoPlayer 无法解复用冷门容器/音频（AVI/ASF/WMV/WMA/APE/WavPack/TTA 等）且已信任新版解码包时自动转封装
+        val activePlayer = player
+        val args = lastPlayArgs
+        if (active && args != null && args.compatAllowed && activePlayer != null &&
+            (errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED ||
+                errorCode == PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED) &&
+            tryStartRemux(args.uri, args.headers, pendingSubtitles, activePlayer)
+        ) {
+            return
+        }
         val errorCodeName = PortEventMapper.errorCodeName(errorCode)
         val httpStatus = PortEventMapper.httpStatus(error)
         val message = redactLogMessage(error.message)
@@ -953,7 +1002,9 @@ class ExoPlayerPort(context: Context) : PlayerPort {
                     // 换源重置兜底态：上一轮的兼容播放器释放、视图卸载，新源重新做能力判定
                     pendingCompat = null
                     compatStopAndDetach()
+                    stopRemuxSession()
                     compatTried = false
+                    remuxTried = false
                     compatErrorMsg = null
                     liveUnsupportedErrorEmitted = false
                     surfaceHasRenderedFrame = false // 新源待首帧（onRenderedFirstFrame 再置位）
@@ -962,14 +1013,18 @@ class ExoPlayerPort(context: Context) : PlayerPort {
                     lastPlayMime = mimeType
                     lastPlayArgs = argsSnapshot
                     activePlayGeneration = gen
-                    if (startPositionMs > 0) {
-                        p.setMediaSource(source, startPositionMs)
-                    } else {
-                        p.setMediaSource(source)
+                    if (!(compatAllowed && io.easebeam.domain.lan.VideoTypes.needsRemux(uri) &&
+                            tryStartRemux(uri, argsSnapshot.headers, subtitles, p))
+                    ) {
+                        if (startPositionMs > 0) {
+                            p.setMediaSource(source, startPositionMs)
+                        } else {
+                            p.setMediaSource(source)
+                        }
+                        p.prepare()
+                        p.playWhenReady = true // SetAVTransportURI 自动播放（国内 sender 从不发 Play）
+                        startPollingLocked()
                     }
-                    p.prepare()
-                    p.playWhenReady = true // SetAVTransportURI 自动播放（国内 sender 从不发 Play）
-                    startPollingLocked()
                 }
             }
             val host = freezeHost
@@ -1017,6 +1072,7 @@ class ExoPlayerPort(context: Context) : PlayerPort {
             } else {
                 player?.stop()
             }
+            stopRemuxSession()
             pendingCompat = null
             // 停止轮询：避免 stop 后 pollTask 继续读到 Media3 保留的旧 currentPosition
             // 覆盖 cachedPositionMs=0，并每 30s 触发无意义的 PlayRecorder origin=tick 写入。
@@ -1055,6 +1111,7 @@ class ExoPlayerPort(context: Context) : PlayerPort {
             portEventDispatcher.clear()
             freezeHost?.onLeaveFrame() // A3a.6a：release 终态清理（撤冻结层+回收位图+作废在途抓帧）
             compatStopAndDetach()
+            stopRemuxSession()
             player?.let {
                 it.removeListener(playerListener)
                 it.release()

@@ -364,7 +364,7 @@
     <string name="m3_dlg_about_author">作者：Mr.Pora（mrpora@163.com）\nAgent 开发工程师 / Vibe Coding 深度用户</string>
     <string name="m3_dlg_about_homepage">作者主页：https://github.com/Mrpora</string>
     <string name="m3_dlg_about_changelog_title">版本更新记录</string>
-    <string name="m3_dlg_about_changelog_body">v1.1.0\n• 新增图片、纯文本与 Markdown 文件查看器\n• 新增纯音频播放界面\n• 新增本地脱敏诊断日志导出（支持局域网临时下载）\n• 扩充外置解码包源码音视频格式与 64 位架构支持\n• 修复了一些问题\n\nv1.0.0\n• DLNA / UPnP 与 AirPlay 双协议投屏接收\n• SMB / WebDAV / FTP / SFTP / NFS / RTSP 局域网浏览播放\n• IPTV 直播（M3U / TXT / TVBox、EPG 节目单与回看）\n• 4K HDR 播放、字幕样式调节、断点续播与封面缓存\n• 外置解码包纯音频软解（AC-3 / E-AC-3 / DTS / TrueHD）\n• 配套遥控加密配对协议（companion-v1）\n• 修复了一些问题</string>
+    <string name="m3_dlg_about_changelog_body">v1.1.1\n• 新增原生 PDF 文件查看器（支持翻页与缩放）\n• 新增通用容器与音频转封装桥（配合外置解码包支持 AVI / WMV / WMA / APE / WavPack / TTA）\n• 新增全架构 universal 通用安装包\n• 修复了一些问题\n\nv1.1.0\n• 新增图片、纯文本与 Markdown 文件查看器\n• 新增纯音频播放界面\n• 新增本地脱敏诊断日志导出（支持局域网临时下载）\n• 扩充外置解码包源码音视频格式与 64 位架构支持\n• 修复了一些问题\n\nv1.0.0\n• DLNA / UPnP 与 AirPlay 双协议投屏接收\n• SMB / WebDAV / FTP / SFTP / NFS / RTSP 局域网浏览播放\n• IPTV 直播（M3U / TXT / TVBox、EPG 节目单与回看）\n• 4K HDR 播放、字幕样式调节、断点续播与封面缓存\n• 外置解码包纯音频软解（AC-3 / E-AC-3 / DTS / TrueHD）\n• 配套遥控加密配对协议（companion-v1）\n• 修复了一些问题</string>
     <string name="m3_dlg_export_log">导出诊断日志</string>
     <string name="m3_dlg_export_log_title">导出诊断日志</string>
     <string name="m3_dlg_export_log_working">正在收集并脱敏本地日志…</string>
@@ -573,6 +573,8 @@
     <string name="m3_viewer_truncated">文件较大，仅预览前 1 MB</string>
     <string name="m3_viewer_hint_image">左右切图 · OK 缩放 · 返回退出</string>
     <string name="m3_viewer_hint_doc">上下滚动 · 左右翻页 · 返回退出</string>
+    <string name="m3_viewer_hint_pdf">左右翻页 · 确认缩放 · 返回退出</string>
+    <string name="m3_viewer_pdf_too_large">PDF 超过 50 MB，暂不支持直接预览</string>
     <string name="m3_browse_unsupported_file">暂不支持预览此文件格式（%1$s）</string>
     <string name="m3_player_audio_playing">正在播放音频</string>
 </resources>

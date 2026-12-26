@@ -855,6 +855,7 @@ class M3BrowseActivity : Activity() {
             entry.isVideo || entry.isAudio -> playEntry(cfg, entry)
             entry.isImage -> openImageViewer(cfg, entry)
             entry.isMarkdown -> openDocViewer(cfg, entry, io.easebeam.app.ui.viewer.MediaViewerActivity.Mode.MARKDOWN)
+            entry.isPdf -> openDocViewer(cfg, entry, io.easebeam.app.ui.viewer.MediaViewerActivity.Mode.PDF)
             entry.isText || entry.isSubtitle -> openDocViewer(cfg, entry, io.easebeam.app.ui.viewer.MediaViewerActivity.Mode.TEXT)
             else -> {
                 val ext = io.easebeam.domain.lan.VideoTypes.extensionOf(entry.name)?.let { ".$it" } ?: entry.name

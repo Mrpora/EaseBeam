@@ -235,7 +235,7 @@ class CodecPackSession private constructor(
     }
 
     /** 线程安全请求停止当前会话。 */
-    fun stop() {
+    private val remuxToMkvMethod = runCatching { bridgeClass.getMethod("remuxToMkv", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, String::class.java) }.getOrNull(); val supportsRemuxToMkv: Boolean get() = remuxToMkvMethod != null; fun remuxToMkv(inPort: Int, outPort: Int, token: String): Int = ((remuxToMkvMethod?.invoke(null, inPort, outPort, token)) as? Int) ?: -1; fun stop() {
         runCatching { stopMethod.invoke(null) }
     }
 

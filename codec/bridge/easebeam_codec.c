@@ -353,7 +353,7 @@ static void init_ff_globals(void) {
     av_log_set_callback(ff_log_cb);
 }
 
-static int transcode_impl(int in_port, int out_port, const char *token) {
+static int transcode_impl(int in_port, int out_port, const char *token, int allow_partial_streams) {
     unsigned int my_gen = atomic_fetch_add_explicit(&g_session_gen, 1, memory_order_acq_rel) + 1;
     pthread_once(&g_ff_init_once, init_ff_globals);
 
@@ -426,48 +426,57 @@ static int transcode_impl(int in_port, int out_port, const char *token) {
     in_video_idx = av_find_best_stream(ifmt, AVMEDIA_TYPE_VIDEO, -1, -1, NULL, 0);
     in_audio_idx = av_find_best_stream(ifmt, AVMEDIA_TYPE_AUDIO, -1, -1, NULL, 0);
     in_sub_idx = av_find_best_stream(ifmt, AVMEDIA_TYPE_SUBTITLE, -1, -1, NULL, 0);
-    if (in_video_idx < 0 || in_audio_idx < 0) {
+    if (!allow_partial_streams && (in_video_idx < 0 || in_audio_idx < 0)) {
         LOGE("missing video/audio stream (v=%d a=%d)", in_video_idx, in_audio_idx);
         ret = AVERROR_STREAM_NOT_FOUND;
         goto done;
     }
-    AVStream *in_video = ifmt->streams[in_video_idx];
-    AVStream *in_audio = ifmt->streams[in_audio_idx];
-    LOGI("input video=%s %dx%d audio=%s ch=%d rate=%d sub=%s",
-         avcodec_get_name(in_video->codecpar->codec_id),
-         in_video->codecpar->width, in_video->codecpar->height,
-         avcodec_get_name(in_audio->codecpar->codec_id),
-         in_audio->codecpar->channels, in_audio->codecpar->sample_rate,
-         in_sub_idx >= 0 ? avcodec_get_name(ifmt->streams[in_sub_idx]->codecpar->codec_id) : "none");
-
-    // ---- audio decoder ----
-    const AVCodec *adec = avcodec_find_decoder(in_audio->codecpar->codec_id);
-    if (!adec) {
-        LOGE("no decoder for audio codec %d", (int)in_audio->codecpar->codec_id);
-        ret = AVERROR_DECODER_NOT_FOUND;
+    if (allow_partial_streams && in_video_idx < 0 && in_audio_idx < 0) {
+        LOGE("no playable video or audio stream found");
+        ret = AVERROR_STREAM_NOT_FOUND;
         goto done;
     }
-    dec = avcodec_alloc_context3(adec);
-    if (!dec) { ret = AVERROR(ENOMEM); goto done; }
-    ret = avcodec_parameters_to_context(dec, in_audio->codecpar);
-    if (ret < 0) { log_fferr("avcodec_parameters_to_context", ret); goto done; }
-    dec->pkt_timebase = in_audio->time_base;
-    ret = avcodec_open2(dec, adec, NULL);
-    if (ret < 0) { log_fferr("avcodec_open2(audio dec)", ret); goto done; }
+    AVStream *in_video = (in_video_idx >= 0) ? ifmt->streams[in_video_idx] : NULL;
+    AVStream *in_audio = (in_audio_idx >= 0) ? ifmt->streams[in_audio_idx] : NULL;
+    LOGI("input video=%s %dx%d audio=%s ch=%d rate=%d sub=%s partial=%d",
+         in_video ? avcodec_get_name(in_video->codecpar->codec_id) : "none",
+         in_video ? in_video->codecpar->width : 0,
+         in_video ? in_video->codecpar->height : 0,
+         in_audio ? avcodec_get_name(in_audio->codecpar->codec_id) : "none",
+         in_audio ? in_audio->codecpar->channels : 0,
+         in_audio ? in_audio->codecpar->sample_rate : 0,
+         in_sub_idx >= 0 ? avcodec_get_name(ifmt->streams[in_sub_idx]->codecpar->codec_id) : "none",
+         allow_partial_streams);
 
-    // ---- audio encoder (AAC-LC 128k stereo 48k) ----
-    const AVCodec *aenc = avcodec_find_encoder(AV_CODEC_ID_AAC);
-    if (!aenc) { LOGE("no aac encoder"); ret = AVERROR_ENCODER_NOT_FOUND; goto done; }
-    enc = avcodec_alloc_context3(aenc);
-    if (!enc) { ret = AVERROR(ENOMEM); goto done; }
-    enc->sample_fmt = AV_SAMPLE_FMT_FLTP;
-    enc->sample_rate = 48000;
-    enc->channel_layout = AV_CH_LAYOUT_STEREO;
-    enc->channels = 2;
-    enc->bit_rate = 128000;
-    enc->time_base = (AVRational){ 1, 48000 };
-    ret = avcodec_open2(enc, aenc, NULL);
-    if (ret < 0) { log_fferr("avcodec_open2(aac enc)", ret); goto done; }
+    // ---- audio decoder / encoder (only when audio stream exists) ----
+    if (in_audio != NULL) {
+        const AVCodec *adec = avcodec_find_decoder(in_audio->codecpar->codec_id);
+        if (!adec) {
+            LOGE("no decoder for audio codec %d", (int)in_audio->codecpar->codec_id);
+            ret = AVERROR_DECODER_NOT_FOUND;
+            goto done;
+        }
+        dec = avcodec_alloc_context3(adec);
+        if (!dec) { ret = AVERROR(ENOMEM); goto done; }
+        ret = avcodec_parameters_to_context(dec, in_audio->codecpar);
+        if (ret < 0) { log_fferr("avcodec_parameters_to_context", ret); goto done; }
+        dec->pkt_timebase = in_audio->time_base;
+        ret = avcodec_open2(dec, adec, NULL);
+        if (ret < 0) { log_fferr("avcodec_open2(audio dec)", ret); goto done; }
+
+        const AVCodec *aenc = avcodec_find_encoder(AV_CODEC_ID_AAC);
+        if (!aenc) { LOGE("no aac encoder"); ret = AVERROR_ENCODER_NOT_FOUND; goto done; }
+        enc = avcodec_alloc_context3(aenc);
+        if (!enc) { ret = AVERROR(ENOMEM); goto done; }
+        enc->sample_fmt = AV_SAMPLE_FMT_FLTP;
+        enc->sample_rate = 48000;
+        enc->channel_layout = AV_CH_LAYOUT_STEREO;
+        enc->channels = 2;
+        enc->bit_rate = 128000;
+        enc->time_base = (AVRational){ 1, 48000 };
+        ret = avcodec_open2(enc, aenc, NULL);
+        if (ret < 0) { log_fferr("avcodec_open2(aac enc)", ret); goto done; }
+    }
 
     // ---- output muxer ----
     out_avio = avio_alloc_context(out_buf, 64 * 1024, 1, &out_io, NULL, out_write_cb, NULL);
@@ -480,20 +489,27 @@ static int transcode_impl(int in_port, int out_port, const char *token) {
     ofmt->pb = out_avio;
     ofmt->flags |= AVFMT_FLAG_CUSTOM_IO;
 
-    AVStream *on_video = avformat_new_stream(ofmt, NULL);
-    AVStream *on_audio = avformat_new_stream(ofmt, NULL);
-    if (!on_video || !on_audio) { ret = AVERROR(ENOMEM); goto done; }
-    out_video_idx = on_video->index;
-    on_video->time_base = in_video->time_base;
-    on_video->avg_frame_rate = in_video->avg_frame_rate;
-    ret = avcodec_parameters_copy(on_video->codecpar, in_video->codecpar);
-    if (ret < 0) { log_fferr("codecpar_copy(video)", ret); goto done; }
-    on_video->codecpar->codec_tag = 0;
+    AVStream *on_video = NULL;
+    if (in_video != NULL) {
+        on_video = avformat_new_stream(ofmt, NULL);
+        if (!on_video) { ret = AVERROR(ENOMEM); goto done; }
+        out_video_idx = on_video->index;
+        on_video->time_base = in_video->time_base;
+        on_video->avg_frame_rate = in_video->avg_frame_rate;
+        ret = avcodec_parameters_copy(on_video->codecpar, in_video->codecpar);
+        if (ret < 0) { log_fferr("codecpar_copy(video)", ret); goto done; }
+        on_video->codecpar->codec_tag = 0;
+    }
 
-    on_audio->time_base = (AVRational){ 1, 1000 };
-    ret = avcodec_parameters_from_context(on_audio->codecpar, enc);
-    if (ret < 0) { log_fferr("codecpar_from_context(aac)", ret); goto done; }
-    on_audio->codecpar->codec_tag = 0;
+    AVStream *on_audio = NULL;
+    if (in_audio != NULL && enc != NULL) {
+        on_audio = avformat_new_stream(ofmt, NULL);
+        if (!on_audio) { ret = AVERROR(ENOMEM); goto done; }
+        on_audio->time_base = (AVRational){ 1, 1000 };
+        ret = avcodec_parameters_from_context(on_audio->codecpar, enc);
+        if (ret < 0) { log_fferr("codecpar_from_context(aac)", ret); goto done; }
+        on_audio->codecpar->codec_tag = 0;
+    }
 
     // 内嵌字幕（PGS/SRT/ASS 等）原样透传：muxer 侧重建同 codec 字幕流，主循环复制包
     AVStream *on_sub = NULL;
@@ -526,12 +542,15 @@ static int transcode_impl(int in_port, int out_port, const char *token) {
     if (ret < 0) { log_fferr("avformat_write_header", ret); goto done; }
     LOGI("header written, streaming");
 
-    fifo = av_audio_fifo_alloc(AV_SAMPLE_FMT_FLTP, 2, enc->frame_size * 8);
-    dec_frame = av_frame_alloc();
+    if (enc != NULL) {
+        fifo = av_audio_fifo_alloc(AV_SAMPLE_FMT_FLTP, 2, enc->frame_size * 8);
+        dec_frame = av_frame_alloc();
+        if (!fifo || !dec_frame) { ret = AVERROR(ENOMEM); goto done; }
+    }
     pkt = av_packet_alloc();
-    if (!fifo || !dec_frame || !pkt) { ret = AVERROR(ENOMEM); goto done; }
+    if (!pkt) { ret = AVERROR(ENOMEM); goto done; }
 
-    int64_t video_base = av_rescale_q(ts_base_ms, (AVRational){ 1, 1000 }, on_video->time_base);
+    int64_t video_base = on_video ? av_rescale_q(ts_base_ms, (AVRational){ 1, 1000 }, on_video->time_base) : 0;
     int64_t sub_base = on_sub ? av_rescale_q(ts_base_ms, (AVRational){ 1, 1000 }, on_sub->time_base) : 0;
 
     // ---- main loop ----
@@ -542,7 +561,7 @@ static int transcode_impl(int in_port, int out_port, const char *token) {
             else log_fferr("av_read_frame", ret);
             break;
         }
-        if (pkt->stream_index == in_video_idx) {
+        if (on_video && pkt->stream_index == in_video_idx) {
             pkt->stream_index = out_video_idx;
             av_packet_rescale_ts(pkt, in_video->time_base, on_video->time_base);
             if (pkt->pts != AV_NOPTS_VALUE) pkt->pts = safe_sub_i64(pkt->pts, video_base);
@@ -555,7 +574,7 @@ static int transcode_impl(int in_port, int out_port, const char *token) {
                 ret = emit_video_front(vqueue, &vqueue_n, ofmt);
                 if (ret < 0) { log_fferr("write video", ret); break; }
             }
-        } else if (pkt->stream_index == in_audio_idx) {
+        } else if (on_audio && dec && enc && pkt->stream_index == in_audio_idx) {
             ret = avcodec_send_packet(dec, pkt);
             av_packet_unref(pkt);
             if (ret < 0 && ret != AVERROR(EAGAIN)) { log_fferr("send_packet(audio)", ret); break; }
@@ -599,13 +618,13 @@ static int transcode_impl(int in_port, int out_port, const char *token) {
             if (ret < 0) { log_fferr("write video(flush)", ret); break; }
         }
     }
-    if (ret == 0 && !is_stopped(my_gen)) {
+    if (ret == 0 && dec && enc && on_audio && !is_stopped(my_gen)) {
         // flush decoder
         avcodec_send_packet(dec, NULL);
         ret = drain_audio_decoder(dec, enc, &swr, fifo, dec_frame, &next_audio_pts,
                                   ofmt, on_audio, ts_base_ms);
     }
-    if (ret == 0 && !is_stopped(my_gen)) {
+    if (ret == 0 && enc && on_audio && !is_stopped(my_gen)) {
         ret = flush_audio_encoder(enc, ofmt, on_audio);
     }
     if (ret == 0 && !is_stopped(my_gen)) {
@@ -644,19 +663,14 @@ Java_io_easebeam_codec_Bridge_transcode(JNIEnv *env, jclass clazz,
                                         jint in_port, jint out_port) {
     (void)env;
     (void)clazz;
-    return transcode_impl(in_port, out_port, NULL);
+    return transcode_impl(in_port, out_port, NULL, 0);
 }
 
-JNIEXPORT jint JNICALL
-Java_io_easebeam_codec_Bridge_transcodeWithToken(JNIEnv *env, jclass clazz,
-                                                 jint in_port, jint out_port,
-                                                 jstring jtoken) {
-    (void)clazz;
-    if (jtoken == NULL) return -5;
+static int validate_and_copy_token(JNIEnv *env, jstring jtoken, char *token_buf) {
+    if (jtoken == NULL) return 0;
     const char *raw = (*env)->GetStringUTFChars(env, jtoken, NULL);
-    if (raw == NULL) return -5;
+    if (raw == NULL) return 0;
     size_t len = strlen(raw);
-    char token_buf[MAX_LOOPBACK_TOKEN_LEN + 1];
     int valid = (len > 0 && len <= MAX_LOOPBACK_TOKEN_LEN);
     for (size_t i = 0; valid && i < len; i++) {
         unsigned char ch = (unsigned char)raw[i];
@@ -669,8 +683,27 @@ Java_io_easebeam_codec_Bridge_transcodeWithToken(JNIEnv *env, jclass clazz,
         token_buf[len] = '\0';
     }
     (*env)->ReleaseStringUTFChars(env, jtoken, raw);
-    if (!valid) return -5;
-    return transcode_impl(in_port, out_port, token_buf);
+    return valid;
+}
+
+JNIEXPORT jint JNICALL
+Java_io_easebeam_codec_Bridge_transcodeWithToken(JNIEnv *env, jclass clazz,
+                                                 jint in_port, jint out_port,
+                                                 jstring jtoken) {
+    (void)clazz;
+    char token_buf[MAX_LOOPBACK_TOKEN_LEN + 1];
+    if (!validate_and_copy_token(env, jtoken, token_buf)) return -5;
+    return transcode_impl(in_port, out_port, token_buf, 0);
+}
+
+JNIEXPORT jint JNICALL
+Java_io_easebeam_codec_Bridge_remuxToMkv(JNIEnv *env, jclass clazz,
+                                         jint in_port, jint out_port,
+                                         jstring jtoken) {
+    (void)clazz;
+    char token_buf[MAX_LOOPBACK_TOKEN_LEN + 1];
+    if (!validate_and_copy_token(env, jtoken, token_buf)) return -5;
+    return transcode_impl(in_port, out_port, token_buf, 1);
 }
 
 JNIEXPORT void JNICALL

@@ -18,6 +18,7 @@ object VideoTypes {
 
     val AUDIO_EXTENSIONS: Set<String> = setOf(
         "mp3", "flac", "m4a", "wav", "ogg", "aac", "wma", "opus",
+        "ape", "wv", "tta", "alac", "mka", "amr",
     )
 
     val IMAGE_EXTENSIONS: Set<String> = setOf(
@@ -25,6 +26,13 @@ object VideoTypes {
     )
 
     val MARKDOWN_EXTENSIONS: Set<String> = setOf("md", "markdown")
+
+    val PDF_EXTENSIONS: Set<String> = setOf("pdf")
+
+    /**
+     * Media3/ExoPlayer 1.3.1 原生无法解复用或常需外置解码包转封装的容器/音频扩展名。
+     */
+    val REMUX_EXTENSIONS: Set<String> = setOf("ape", "wv", "tta", "wma", "wmv", "asf", "avi")
 
     val TEXT_EXTENSIONS: Set<String> = setOf(
         "txt", "log", "json", "xml", "csv", "ini", "conf", "yaml", "yml", "nfo",
@@ -49,7 +57,15 @@ object VideoTypes {
 
     fun isMarkdown(fileName: String): Boolean = extOf(fileName) in MARKDOWN_EXTENSIONS
 
+    fun isPdf(fileName: String): Boolean = extOf(fileName) in PDF_EXTENSIONS
+
     fun isText(fileName: String): Boolean = extOf(fileName) in TEXT_EXTENSIONS
+
+    fun needsRemux(fileNameOrUri: String): Boolean {
+        val clean = fileNameOrUri.substringBefore('?').substringBefore('#')
+        val ext = extOf(clean) ?: return false
+        return ext in REMUX_EXTENSIONS
+    }
 
     /**
      * 字幕扩展名→Media3 mimeType（设计 §3.4「mimeType 按扩展名表 VideoTypes」；

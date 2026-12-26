@@ -19,8 +19,8 @@ android {
         applicationId = "io.easebeam"
         minSdk = 21
         targetSdk = 28
-        versionCode = 10100
-        versionName = "1.1.0"
+        versionCode = 10101
+        versionName = "1.1.1"
         // M3 W1 T4 构建链干跑：空 C 占位验证 externalNativeBuild 通路（零 GPL，D-AP1 gate
         // 前置）——STL=none 防空壳 .so 绑 libc++（体积红线 <20KB，spec §6 M9）
         externalNativeBuild { cmake { arguments += listOf("-DANDROID_STL=none") } }
@@ -46,7 +46,7 @@ android {
             isEnable = true
             reset()
             include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
-            isUniversalApk = false
+            isUniversalApk = true
         }
     }
 

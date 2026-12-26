@@ -67,7 +67,7 @@ actual fun exportDiagLog(extraSummary: String): Result<String> = runCatching {
     }.format(now)
 
     val pkgInfo = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0) }.getOrNull()
-    val verName = pkgInfo?.versionName ?: "1.1.0"
+    val verName = pkgInfo?.versionName ?: "1.1.1"
     @Suppress("DEPRECATION")
     val verCode = pkgInfo?.versionCode ?: 0
     val pid = Process.myPid()

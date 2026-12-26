@@ -7,9 +7,9 @@
     <key>CFBundleIdentifier</key>
     <string>io.easebeam.companion</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.1.0</string>
+    <string>1.1.1</string>
     <key>CFBundleVersion</key>
-    <string>2</string>
+    <string>3</string>
     <key>NSLocalNetworkUsageDescription</key>
     <string>用于发现、配对并控制同一 Wi-Fi 局域网内的逸映电视与投影仪接收端。</string>
     <key>NSBonjourServices</key>
