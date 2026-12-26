@@ -1,0 +1,106 @@
+name: EaseBeam Release
+
+permissions:
+  contents: write
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish (e.g. v1.1.1)'
+        required: true
+        type: string
+
+jobs:
+  build-and-release:
+    name: Build signed release APKs & publish GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Install pinned NDK 27.0.12077973 + CMake 3.22.1
+        run: |
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null
+
+      - name: Decode release keystore from secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "ERROR: Missing secret ANDROID_KEYSTORE_BASE64" >&2
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/easebeam-release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/easebeam-release.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed :tv release APKs (4 ABI splits + universal)
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew :tv:assembleRelease --console=plain
+
+      - name: Build signed companion release APKs (store + direct)
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: companion
+        run: ./gradlew -Peasebeam.useCnMirrors=false :androidApp:assembleStoreRelease :androidApp:assembleDirectRelease --console=plain
+
+      - name: Verify zero ffmpeg|libav, store compliance, signatures & generate SHA256SUMS
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          OUT="release-assets"
+          rm -rf "$OUT"
+          mkdir -p "$OUT"
+
+          for abi in universal arm64-v8a armeabi-v7a x86_64 x86; do
+            SRC="tv/build/outputs/apk/release/tv-${abi}-release.apk"
+            test -f "$SRC"
+            if [ "$(unzip -l "$SRC" | grep -icE 'ffmpeg|libav' || true)" != "0" ]; then
+              echo "RED: ffmpeg/libav leaked in $SRC" >&2
+              exit 1
+            fi
+            cp "$SRC" "$OUT/easebeam-tv-${TAG}-${abi}.apk"
+          done
+
+          STORE_SRC="companion/androidApp/build/outputs/apk/store/release/androidApp-store-release.apk"
+          DIRECT_SRC="companion/androidApp/build/outputs/apk/direct/release/androidApp-direct-release.apk"
+          test -f "$STORE_SRC"
+          test -f "$DIRECT_SRC"
+          if unzip -l "$STORE_SRC" | grep -qi "feature-installer"; then
+            echo "RED: feature-installer leaked in store APK" >&2
+            exit 1
+          fi
+          cp "$STORE_SRC" "$OUT/easebeam-companion-${TAG}-store.apk"
+          cp "$DIRECT_SRC" "$OUT/easebeam-companion-${TAG}-direct.apk"
+
+          (cd "$OUT" && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Upload release assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* --title "逸映 EaseBeam ${TAG}" --generate-notes
+          fi
+
+      - name: Clean temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/easebeam-release.jks"

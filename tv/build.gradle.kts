@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,6 +7,28 @@ plugins {
     // ——1.9.22-1.0.17 配对 Kotlin 1.9.22，禁升 KSP2/Room 2.7+，设计增补轮 P3-7）
     id("com.google.devtools.ksp")
 }
+
+val releaseSigningProps = Properties().apply {
+    val candidates = listOf(rootProject.file("keystore.properties"), file("keystore.properties"))
+    candidates.firstOrNull { it.isFile }?.inputStream()?.use { load(it) }
+}
+val releaseStorePath: String? =
+    System.getenv("ANDROID_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+        ?: releaseSigningProps.getProperty("storeFile")?.takeIf { it.isNotBlank() }
+val releaseStorePassword: String? =
+    System.getenv("ANDROID_KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() }
+        ?: releaseSigningProps.getProperty("storePassword")?.takeIf { it.isNotBlank() }
+val releaseKeyAlias: String? =
+    System.getenv("ANDROID_KEY_ALIAS")?.takeIf { it.isNotBlank() }
+        ?: releaseSigningProps.getProperty("keyAlias")?.takeIf { it.isNotBlank() }
+val releaseKeyPassword: String? =
+    System.getenv("ANDROID_KEY_PASSWORD")?.takeIf { it.isNotBlank() }
+        ?: releaseSigningProps.getProperty("keyPassword")?.takeIf { it.isNotBlank() }
+val hasReleaseSigning = releaseStorePath != null &&
+    file(releaseStorePath).isFile &&
+    releaseStorePassword != null &&
+    releaseKeyAlias != null &&
+    releaseKeyPassword != null
 
 android {
     namespace = "io.easebeam.app"
@@ -50,9 +74,23 @@ android {
         }
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseStorePath!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

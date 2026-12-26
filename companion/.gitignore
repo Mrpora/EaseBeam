@@ -10,3 +10,8 @@ local.properties
 iosApp/DerivedData/
 iosApp/build/
 *.xcuserdata
+
+# Release signing (never commit)
+*.jks
+*.keystore
+keystore.properties
