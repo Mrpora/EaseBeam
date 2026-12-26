@@ -85,7 +85,7 @@ Then open `iosApp/` in Xcode to run on the iOS Simulator or a physical iOS devic
 
 ## Acknowledgements
 
-Built with [Kotlin Multiplatform](https://kotlinlang.org/multiplatform/), [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/), [Ktor](https://ktor.io/), and `kotlinx.serialization` / `kotlinx.coroutines`.
+Built with [Kotlin Multiplatform](https://github.com/JetBrains/kotlin), [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform), [Ktor](https://github.com/ktorio/ktor), [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines), and [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization).
 
 ## Author & Contact
 

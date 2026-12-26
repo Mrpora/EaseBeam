@@ -131,15 +131,18 @@ cd companion
 
 ## 致谢
 
-逸映的诞生离不开众多优秀的开源项目与社区：
+逸映基于以下优秀的开源项目与字体资源构建，特此致谢：
 
-- **AirPlay 协议栈**：[UxPlay](https://github.com/FDH2/UxPlay)、[libplist](https://github.com/libimobiledevice/libplist)、[OpenSSL](https://www.openssl.org/) 与 [llhttp](https://github.com/nodejs/llhttp)。
-- **可选外置解码包**：[FFmpeg 4.4.5](https://ffmpeg.org/)（LGPL-2.1-or-later，仅提供源码与构建脚本）。
-- **播放与 Android 核心**：[AndroidX Media3 / ExoPlayer](https://github.com/androidx/media)、[Room](https://developer.android.com/training/data-storage/room) 与 [OkHttp](https://square.github.io/okhttp/)。
-- **局域网协议库**：[SMBJ](https://github.com/hierynomus/smbj)、[dcerpc](https://github.com/rapid7/dcerpc)、[Apache Commons Net](https://commons.apache.org/proper/commons-net/)、[SSHJ](https://github.com/hierynomus/sshj) 与 [ecs-nfs-client](https://github.com/EMCECS/nfs-client-java)。
-- **配套遥控应用**：[Kotlin Multiplatform](https://kotlinlang.org/multiplatform/)、[Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/) 与 [Ktor](https://ktor.io/)。
-- **字体**：小米 [MiSans](https://hyperos.mi.com/font/) 字体（已按 MiSans 许可协议在应用内注明）。
-- **测试与社区**：感谢所有参与实机测试、反馈问题与提出建议的朋友。
+| 分类 | 项目 | 许可证 |
+| --- | --- | --- |
+| AirPlay 协议栈 | [UxPlay](https://github.com/FDH2/UxPlay) · [playfair](https://github.com/EstebanKubata/playfair) · [libplist](https://github.com/libimobiledevice/libplist) · [OpenSSL](https://github.com/openssl/openssl) · [llhttp](https://github.com/nodejs/llhttp) | GPL-3.0 / LGPL-2.1 / Apache-2.0 / MIT |
+| 可选外置解码包 | [FFmpeg 4.4.5](https://github.com/FFmpeg/FFmpeg)（仅提供源码与构建脚本） | LGPL-2.1-or-later |
+| 播放与 Android 核心 | [AndroidX Media3 / ExoPlayer](https://github.com/androidx/media) · [LibRtmp-Client-for-Android](https://github.com/ant-media/LibRtmp-Client-for-Android) · [Room](https://developer.android.com/training/data-storage/room) · [OkHttp](https://github.com/square/okhttp) · [desugar_jdk_libs](https://github.com/google/desugar_jdk_libs) | Apache-2.0 |
+| 局域网协议库 | [SMBJ](https://github.com/hierynomus/smbj) · [dcerpc](https://github.com/rapid7/dcerpc) · [Apache Commons Net](https://github.com/apache/commons-net) · [SSHJ](https://github.com/hierynomus/sshj) · [nfs-client-java](https://github.com/EMCECS/nfs-client-java) | Apache-2.0 / MIT |
+| 配套遥控（KMP） | [Kotlin Multiplatform](https://github.com/JetBrains/kotlin) · [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) · [Ktor](https://github.com/ktorio/ktor) · [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) · [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) | Apache-2.0 |
+| 字体 | 小米 [MiSans](https://hyperos.mi.com/font/)（已按许可协议在应用内注明） | MiSans 许可协议 |
+
+同时感谢所有参与实机测试、反馈问题与提出建议的朋友。
 
 ## 作者与联系方式
 

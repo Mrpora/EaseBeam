@@ -85,7 +85,7 @@ cd companion
 
 ## 致谢
 
-基于 [Kotlin Multiplatform](https://kotlinlang.org/multiplatform/)、[Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/)、[Ktor](https://ktor.io/) 及 `kotlinx.serialization` / `kotlinx.coroutines` 构建。
+基于 [Kotlin Multiplatform](https://github.com/JetBrains/kotlin)、[Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform)、[Ktor](https://github.com/ktorio/ktor)、[kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) 与 [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) 构建。
 
 ## 作者与联系方式
 

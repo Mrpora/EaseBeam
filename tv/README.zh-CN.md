@@ -115,7 +115,7 @@ unzip -l tv/build/outputs/apk/debug/tv-armeabi-v7a-debug.apk | grep '\.so$'
 
 ## 致谢
 
-感谢 [UxPlay](https://github.com/FDH2/UxPlay)、[libplist](https://github.com/libimobiledevice/libplist)、[OpenSSL](https://www.openssl.org/)、[llhttp](https://github.com/nodejs/llhttp)、[AndroidX Media3 / ExoPlayer](https://github.com/androidx/media)、[Room](https://developer.android.com/training/data-storage/room)、[SMBJ](https://github.com/hierynomus/smbj)、[dcerpc](https://github.com/rapid7/dcerpc)、[OkHttp](https://square.github.io/okhttp/)、[Apache Commons Net](https://commons.apache.org/proper/commons-net/)、[SSHJ](https://github.com/hierynomus/sshj)、[ecs-nfs-client](https://github.com/EMCECS/nfs-client-java) 以及小米 [MiSans](https://hyperos.mi.com/font/) 字体等开源项目与资源。
+感谢 [UxPlay](https://github.com/FDH2/UxPlay)、[playfair](https://github.com/EstebanKubata/playfair)、[libplist](https://github.com/libimobiledevice/libplist)、[OpenSSL](https://github.com/openssl/openssl)、[llhttp](https://github.com/nodejs/llhttp)、[AndroidX Media3 / ExoPlayer](https://github.com/androidx/media)、[LibRtmp-Client-for-Android](https://github.com/ant-media/LibRtmp-Client-for-Android)、[Room](https://developer.android.com/training/data-storage/room)、[SMBJ](https://github.com/hierynomus/smbj)、[dcerpc](https://github.com/rapid7/dcerpc)、[OkHttp](https://github.com/square/okhttp)、[Apache Commons Net](https://github.com/apache/commons-net)、[SSHJ](https://github.com/hierynomus/sshj)、[nfs-client-java](https://github.com/EMCECS/nfs-client-java)、[desugar_jdk_libs](https://github.com/google/desugar_jdk_libs) 以及小米 [MiSans](https://hyperos.mi.com/font/) 字体等开源项目与资源。
 
 ## 作者与联系方式
 

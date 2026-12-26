@@ -131,15 +131,18 @@ See each application's README for installation, configuration, remote keymaps, a
 
 ## Acknowledgements
 
-EaseBeam stands on the shoulders of many great open-source projects and communities:
+EaseBeam is built with the following open-source projects and resources:
 
-- **AirPlay stack**: [UxPlay](https://github.com/FDH2/UxPlay), [libplist](https://github.com/libimobiledevice/libplist), [OpenSSL](https://www.openssl.org/), and [llhttp](https://github.com/nodejs/llhttp).
-- **Optional external codec pack**: [FFmpeg 4.4.5](https://ffmpeg.org/) (LGPL-2.1-or-later, source-only build scripts).
-- **Media & Android core**: [AndroidX Media3 / ExoPlayer](https://github.com/androidx/media), [Room](https://developer.android.com/training/data-storage/room), and [OkHttp](https://square.github.io/okhttp/).
-- **LAN protocols**: [SMBJ](https://github.com/hierynomus/smbj), [dcerpc](https://github.com/rapid7/dcerpc), [Apache Commons Net](https://commons.apache.org/proper/commons-net/), [SSHJ](https://github.com/hierynomus/sshj), and [ecs-nfs-client](https://github.com/EMCECS/nfs-client-java).
-- **Companion app**: [Kotlin Multiplatform](https://kotlinlang.org/multiplatform/), [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/), and [Ktor](https://ktor.io/).
-- **Typography**: [MiSans](https://hyperos.mi.com/font/en/) by Xiaomi (attributed in-app per MiSans license terms).
-- **Testers & community**: Thanks to everyone who tests builds, reports bugs, and shares feedback.
+| Category | Project | License |
+| --- | --- | --- |
+| AirPlay | [UxPlay](https://github.com/FDH2/UxPlay) · [playfair](https://github.com/EstebanKubata/playfair) · [libplist](https://github.com/libimobiledevice/libplist) · [OpenSSL](https://github.com/openssl/openssl) · [llhttp](https://github.com/nodejs/llhttp) | GPL-3.0 / LGPL-2.1 / Apache-2.0 / MIT |
+| Optional Codec Pack | [FFmpeg 4.4.5](https://github.com/FFmpeg/FFmpeg) (source-only build scripts) | LGPL-2.1-or-later |
+| Media & Android | [AndroidX Media3 / ExoPlayer](https://github.com/androidx/media) · [LibRtmp-Client-for-Android](https://github.com/ant-media/LibRtmp-Client-for-Android) · [Room](https://developer.android.com/training/data-storage/room) · [OkHttp](https://github.com/square/okhttp) · [desugar_jdk_libs](https://github.com/google/desugar_jdk_libs) | Apache-2.0 |
+| LAN Protocols | [SMBJ](https://github.com/hierynomus/smbj) · [dcerpc](https://github.com/rapid7/dcerpc) · [Apache Commons Net](https://github.com/apache/commons-net) · [SSHJ](https://github.com/hierynomus/sshj) · [nfs-client-java](https://github.com/EMCECS/nfs-client-java) | Apache-2.0 / MIT |
+| Companion (KMP) | [Kotlin Multiplatform](https://github.com/JetBrains/kotlin) · [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) · [Ktor](https://github.com/ktorio/ktor) · [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) · [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) | Apache-2.0 |
+| Typography | [MiSans](https://hyperos.mi.com/font/en/) by Xiaomi (attributed in-app per MiSans license) | MiSans License |
+
+Thanks as well to everyone who tests builds, reports issues, and shares feedback.
 
 ## Author & Contact
 
